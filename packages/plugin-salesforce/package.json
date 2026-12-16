@@ -48,7 +48,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@codegraphy-dev/plugin-api": "workspace:*"
+    "@codegraphy-dev/plugin-api": "workspace:*",
+    "@apexdevtools/apex-parser": "^5.3.0"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
