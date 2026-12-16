@@ -19,6 +19,7 @@ const publicPluginPackageRoots = [
   path.join(repoRoot, 'packages/plugin-particles'),
   path.join(repoRoot, 'packages/plugin-vue'),
   path.join(repoRoot, 'packages/plugin-svelte'),
+  path.join(repoRoot, 'packages/plugin-salesforce'),
 ];
 
 const buildFilters = [
@@ -29,6 +30,7 @@ const buildFilters = [
   '@codegraphy-dev/plugin-particles...',
   '@codegraphy-dev/plugin-vue...',
   '@codegraphy-dev/plugin-svelte...',
+  '@codegraphy-dev/plugin-salesforce...',
 ];
 
 function packageJsonPath(packageRoot) {
@@ -118,9 +120,15 @@ const plan = {
 
 function runCommand(command) {
   console.log(`$ ${command.command} ${command.args.join(' ')}`);
-  const result = spawnSync(command.command, command.args, {
+  // Node refuses to spawn .cmd files without a shell (CVE-2024-27980 hardening).
+  const needsShell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(command.command);
+  const args = needsShell
+    ? command.args.map(arg => (/\s/.test(arg) ? `"${arg}"` : arg))
+    : command.args;
+  const result = spawnSync(command.command, args, {
     cwd: command.cwd,
     env: process.env,
+    shell: needsShell,
     stdio: 'inherit',
   });
 

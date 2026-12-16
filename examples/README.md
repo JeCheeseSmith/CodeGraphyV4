@@ -28,6 +28,7 @@ The nested `example-typescript/tsconfig.json` demonstrates TypeScript plugin ali
 - `example-swift`: Swift Package module import example
 - `example-dart`: Dart relative and package import example
 - `example-svelte`: Svelte component, type import, and lazy module import example
+- `example-salesforce`: Salesforce DX project with Apex classes, a trigger, and Lightning Web Components
 - `.codegraphy/snippets`: CodeGraphy CSS Snippet examples for the extension UI
 - `.codegraphy/particles`: custom particle effect examples for the Particles plugin
 

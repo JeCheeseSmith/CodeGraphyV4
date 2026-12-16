@@ -22,6 +22,7 @@ on:
           - plugin-particles
           - plugin-vue
           - plugin-svelte
+          - plugin-salesforce
           - npm
           - vsce
           - all

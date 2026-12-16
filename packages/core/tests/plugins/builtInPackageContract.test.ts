@@ -8,6 +8,7 @@ const PACKAGE_NAMES: readonly string[] = [
   'plugin-markdown',
   'plugin-typescript',
   'plugin-svelte',
+  'plugin-salesforce',
   'plugin-vue',
   'plugin-godot',
   'plugin-unity',

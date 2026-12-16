@@ -1,0 +1,7 @@
+<template>
+    <lightning-card title="Contacts">
+        <template for:each={contacts.data} for:item="contact">
+            <c-contact-card key={contact.Id} contact={contact}></c-contact-card>
+        </template>
+    </lightning-card>
+</template>

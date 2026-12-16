@@ -20,6 +20,7 @@ const MANIFEST_PATHS = [
   'packages/plugin-godot/package.json',
   'packages/plugin-markdown/package.json',
   'packages/plugin-particles/package.json',
+  'packages/plugin-salesforce/package.json',
   'packages/plugin-svelte/package.json',
   'packages/plugin-typescript/package.json',
   'packages/plugin-unity/package.json',

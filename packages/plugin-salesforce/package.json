@@ -1,0 +1,84 @@
+{
+  "name": "@codegraphy-dev/plugin-salesforce",
+  "version": "0.1.0",
+  "description": "CodeGraphy Salesforce plugin for Apex and Lightning Web Components",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/plugin.js",
+  "types": "./dist/plugin.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/plugin.d.ts",
+      "default": "./dist/plugin.js"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joesobo/CodeGraphyV4.git"
+  },
+  "homepage": "https://github.com/joesobo/CodeGraphyV4/tree/main/packages/plugin-salesforce",
+  "bugs": {
+    "url": "https://github.com/joesobo/CodeGraphyV4/issues"
+  },
+  "engines": {
+    "node": "^22.14.0 || >=23.6.0"
+  },
+  "keywords": [
+    "codegraphy",
+    "codegraphy-plugin",
+    "graph",
+    "salesforce",
+    "apex",
+    "lwc",
+    "lightning-web-components"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run",
+    "lint": "eslint \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@codegraphy-dev/plugin-api": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.3.3"
+  },
+  "codegraphy": {
+    "plugins": [
+      {
+        "id": "codegraphy.salesforce",
+        "name": "Salesforce",
+        "host": "core",
+        "entry": "./dist/plugin.js",
+        "apiVersion": "^4.0.0",
+        "data": {
+          "updateImpact": {
+            "toggle": "reanalyze-plugin-files",
+            "defaultSetting": "reanalyze-plugin-files"
+          },
+          "supportedExtensions": [
+            ".cls",
+            ".trigger",
+            ".js",
+            ".html"
+          ],
+          "defaultFilters": [
+            "**/.sfdx/**",
+            "**/.sf/**"
+          ]
+        }
+      }
+    ]
+  }
+}

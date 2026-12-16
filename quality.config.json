@@ -394,6 +394,13 @@
 				]
 			}
 		},
+		"plugin-salesforce": {
+			"boundaries": {
+				"entrypoints": [
+					"src/plugin.ts"
+				]
+			}
+		},
 		"plugin-typescript": {
 			"crap": {
 				"coverage": {
