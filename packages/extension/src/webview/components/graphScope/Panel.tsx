@@ -86,7 +86,7 @@ export default function GraphScopePanel({
           </div>
         </div>
 
-        <ScrollArea className="flex-1 min-h-0" data-codegraphy-region="panel-body">
+        <ScrollArea className="flex-1 min-h-0 [&_[data-radix-scroll-area-viewport]>div]:!block" data-codegraphy-region="panel-body">
           <div className="px-3 py-2">
             <div className="overflow-hidden rounded-md border border-[var(--cg-border-subtle)] bg-[var(--cg-surface-subtle)] divide-y divide-[var(--cg-divider-subtle)]">
               {activeTab === 'nodes' ? (
