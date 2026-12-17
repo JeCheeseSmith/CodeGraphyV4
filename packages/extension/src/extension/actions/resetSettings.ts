@@ -39,6 +39,7 @@ const CONFIG_TO_SNAPSHOT: Record<string, keyof ISettingsSnapshot> = {
   maxFiles: 'maxFiles',
   showFps: 'showFps',
   showMinimap: 'showMinimap',
+  topologicalLayout: 'topologicalLayout',
   verboseDiagnostics: 'verboseDiagnostics',
 };
 

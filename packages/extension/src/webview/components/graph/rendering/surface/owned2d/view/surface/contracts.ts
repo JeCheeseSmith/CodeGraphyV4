@@ -56,6 +56,7 @@ export interface Surface2dProps {
   particleSpeed: number;
   showFps: boolean;
   showMinimap: boolean;
+  topologicalLayout: boolean;
   physicsSettings: IPhysicsSettings;
   sharedProps: GraphSurfaceSharedProps;
 }

@@ -12,6 +12,7 @@ import { useDisplayStore } from './use/store';
 import { useParticleSettings } from './use/particles';
 import { getDisplayViewState } from './state/selectors';
 import { MinimapToggle } from './MinimapToggle';
+import { TopologicalLayoutToggle } from './TopologicalLayoutToggle';
 
 export function DisplaySection(): React.ReactElement {
   const {
@@ -31,8 +32,10 @@ export function DisplaySection(): React.ReactElement {
     setShowLabels,
     setShowMinimap,
     setShowOrphans,
+    setTopologicalLayout,
     showLabels,
     showMinimap,
+    topologicalLayout,
     showOrphans,
   } = useDisplayStore();
   const {
@@ -78,6 +81,11 @@ export function DisplaySection(): React.ReactElement {
   const onShowOrphansChange = (checked: boolean) => {
     setShowOrphans(checked);
     postMessage({ type: 'UPDATE_SHOW_ORPHANS', payload: { showOrphans: checked } });
+  };
+
+  const onTopologicalLayoutChange = (checked: boolean) => {
+    setTopologicalLayout(checked);
+    postMessage({ type: 'UPDATE_TOPOLOGICAL_LAYOUT', payload: { topologicalLayout: checked } });
   };
 
   const onShowMinimapChange = (checked: boolean) => {
@@ -161,6 +169,7 @@ export function DisplaySection(): React.ReactElement {
 
       <LabelsToggle checked={showLabels} onCheckedChange={onShowLabelsChange} />
       <MinimapToggle checked={showMinimap} onCheckedChange={onShowMinimapChange} />
+      <TopologicalLayoutToggle checked={topologicalLayout} onCheckedChange={onTopologicalLayoutChange} />
     </section>
   );
 }

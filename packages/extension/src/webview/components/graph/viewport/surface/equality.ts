@@ -20,6 +20,7 @@ const SURFACE_2D_PROP_KEYS = [
   'physicsSettings',
   'showFps',
   'showMinimap',
+  'topologicalLayout',
   'sharedProps',
 ] as const;
 

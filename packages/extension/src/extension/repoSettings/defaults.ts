@@ -23,6 +23,7 @@ export interface ICodeGraphyExtensionInterfaceSettings {
   showOrphans: boolean;
   showFps: boolean;
   showMinimap: boolean;
+  topologicalLayout: boolean;
   cssSnippets: Record<string, boolean>;
   nodeColors: Record<string, string>;
   favorites: string[];
@@ -45,6 +46,7 @@ export const CODEGRAPHY_EXTENSION_INTERFACE_SETTING_KEYS = [
   'showOrphans',
   'showFps',
   'showMinimap',
+  'topologicalLayout',
   'cssSnippets',
   'nodeColors',
   'favorites',
@@ -84,6 +86,7 @@ function createDefaultExtensionInterfaceSettings(): ICodeGraphyExtensionInterfac
     showOrphans: true,
     showFps: false,
     showMinimap: DEFAULT_SHOW_MINIMAP,
+    topologicalLayout: false,
     cssSnippets: {},
     nodeColors: createDefaultNodeColors(),
     favorites: [],

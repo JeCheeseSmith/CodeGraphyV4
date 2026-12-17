@@ -7,6 +7,7 @@ type SettingsUpdateConfigKey =
   | 'maxFiles'
   | 'showFps'
   | 'showMinimap'
+  | 'topologicalLayout'
   | 'verboseDiagnostics';
 
 function getSimpleSettingsUpdateConfig(
@@ -23,6 +24,8 @@ function getSimpleSettingsUpdateConfig(
       return { key: 'showFps', value: message.payload.showFps };
     case 'UPDATE_SHOW_MINIMAP':
       return { key: 'showMinimap', value: message.payload.showMinimap };
+    case 'UPDATE_TOPOLOGICAL_LAYOUT':
+      return { key: 'topologicalLayout', value: message.payload.topologicalLayout };
     case 'UPDATE_VERBOSE_DIAGNOSTICS':
       return { key: 'verboseDiagnostics', value: message.payload.verboseDiagnostics };
     default:

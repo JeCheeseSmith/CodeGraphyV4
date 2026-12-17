@@ -27,6 +27,7 @@ export const INITIAL_STATE: GraphStateFields = {
   particleSize: 4,
   showLabels: true,
   showMinimap: DEFAULT_SHOW_MINIMAP,
+  topologicalLayout: false,
   cssSnippets: {},
   graphViewportScale: null,
   nodeSizeMode: 'connections' as const,

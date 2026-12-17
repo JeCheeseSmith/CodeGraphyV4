@@ -14,6 +14,7 @@ export type GraphViewStoreState = Pick<
   | 'showFps'
   | 'showLabels'
   | 'showMinimap'
+  | 'topologicalLayout'
   | 'depthMode'
 >;
 
@@ -31,6 +32,7 @@ export function useGraphViewStoreState(): GraphViewStoreState {
     showFps: useGraphStore(state => state.showFps),
     showLabels: useGraphStore(state => state.showLabels),
     showMinimap: useGraphStore(state => state.showMinimap),
+    topologicalLayout: useGraphStore(state => state.topologicalLayout),
   };
 }
 

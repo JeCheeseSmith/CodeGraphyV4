@@ -48,6 +48,7 @@ export type ExtensionToWebviewMessage =
       payload: {
         bidirectionalEdges: BidirectionalEdgeMode;
         showMinimap: boolean;
+        topologicalLayout: boolean;
         showOrphans: boolean;
       };
     }

@@ -3,6 +3,7 @@ export const TOP_LEVEL_SETTINGS_KEYS = new Set([
   'maxFiles',
   'showFps',
   'showMinimap',
+  'topologicalLayout',
   'verboseDiagnostics',
   'include',
   'respectGitignore',

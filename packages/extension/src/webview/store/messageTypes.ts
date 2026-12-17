@@ -43,6 +43,7 @@ export interface IStoreFields {
   particleSize: number;
   showLabels: boolean;
   showMinimap: boolean;
+  topologicalLayout: boolean;
   cssSnippets: Record<string, boolean>;
   graphViewportScale: number | null;
   nodeSizeMode: NodeSizeMode;

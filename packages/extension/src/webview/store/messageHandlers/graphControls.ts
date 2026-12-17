@@ -54,6 +54,7 @@ export function handleSettingsUpdated(
   return {
     bidirectionalMode: message.payload.bidirectionalEdges,
     showMinimap: message.payload.showMinimap,
+    topologicalLayout: message.payload.topologicalLayout,
     showOrphans: message.payload.showOrphans,
   };
 }

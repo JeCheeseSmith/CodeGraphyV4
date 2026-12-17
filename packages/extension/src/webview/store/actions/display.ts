@@ -28,6 +28,7 @@ export function createDisplayActions(set: SetState) {
     setShowOrphans: (show: boolean) => set({ showOrphans: show }),
     setShowLabels: (show: boolean) => set({ showLabels: show }),
     setShowMinimap: (show: boolean) => set({ showMinimap: show }),
+    setTopologicalLayout: (enabled: boolean) => set({ topologicalLayout: enabled }),
     setCssSnippets: (snippets: Record<string, boolean>) => set({ cssSnippets: snippets }),
   };
 }

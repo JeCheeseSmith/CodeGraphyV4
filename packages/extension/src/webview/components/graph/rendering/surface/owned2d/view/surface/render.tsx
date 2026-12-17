@@ -286,6 +286,10 @@ export function OwnedGraphSurface2d(props: Surface2dProps): ReactElement {
     layoutRuntime,
   ]);
 
+  useEffect(() => {
+    layoutRef.current?.engine.reheat();
+  }, [props.topologicalLayout]);
+
   useEffect(() => () => {
     disposeOwnedGraphLayoutRuntime(layoutRuntime);
   }, [layoutRuntime]);

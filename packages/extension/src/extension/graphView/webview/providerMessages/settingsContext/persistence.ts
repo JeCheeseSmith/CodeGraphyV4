@@ -20,6 +20,7 @@ export const SILENT_CONFIG_KEYS = new Set([
   'showFps',
   'showLabels',
   'showMinimap',
+  'topologicalLayout',
 ]);
 
 export function createSettingsConfigPersistence(dependencies: {

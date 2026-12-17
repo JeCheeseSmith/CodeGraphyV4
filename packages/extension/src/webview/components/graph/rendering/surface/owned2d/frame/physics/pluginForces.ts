@@ -5,6 +5,7 @@ import {
 } from '@codegraphy-dev/graph-renderer';
 import type { FGNode } from '../../../../../model/build';
 import type { OwnedGraphFrameRuntime } from '../runtime/render';
+import { computeTopologicalLayers } from './topologicalLayers';
 import { syncOwnedLayoutNodes, type OwnedGraphLayout } from '../../layout/runtime/model';
 
 type KinematicsField = 'x' | 'y' | 'vx' | 'vy' | 'fx' | 'fy';
@@ -178,12 +179,39 @@ function applyOwnedPluginForces(
   }
 }
 
+const LAYER_SPACING = 110;
+const LAYER_STRENGTH = 0.08;
+const layersByEdgeSources = new WeakMap<Uint32Array, { count: number; layers: Uint32Array }>();
+
+// Pulls nodes onto rows by topological depth so edge directions all point downward.
+function applyTopologicalLayout(runtime: OwnedGraphFrameRuntime, layout: OwnedGraphLayout): void {
+  if (!runtime.propsRef.current.topologicalLayout) return;
+  const { engine } = layout;
+  const count = layout.nodes.length;
+  let cached = layersByEdgeSources.get(engine.edgeSources);
+  if (cached?.count !== count) {
+    cached = { count, layers: computeTopologicalLayers(engine.edgeSources, engine.edgeTargets, count) };
+    layersByEdgeSources.set(engine.edgeSources, cached);
+  }
+  const deepest = cached.layers.reduce((max, layer) => Math.max(max, layer), 0);
+  const fixed = fixedCoordinateState(layout);
+  for (let index = 0; index < count; index += 1) {
+    if ((fixed.masks[index] & FIXED_Y) !== 0) continue;
+    const targetY = (cached.layers[index] - deepest / 2) * LAYER_SPACING;
+    engine.vy[index] += (targetY - engine.y[index]) * LAYER_STRENGTH;
+  }
+  engine.setKinematics(engine.x, engine.y, engine.vx, engine.vy);
+}
+
 export function createOwnedGraphExternalForce(
   runtime: OwnedGraphFrameRuntime,
   layout: OwnedGraphLayout,
 ): GraphLayoutExternalForce {
   return {
-    beforeIntegration: alpha => applyOwnedPluginForces(runtime, layout, alpha),
+    beforeIntegration: (alpha) => {
+      applyOwnedPluginForces(runtime, layout, alpha);
+      applyTopologicalLayout(runtime, layout);
+    },
     afterIntegration: () => reassertFixedCoordinates(layout),
   };
 }

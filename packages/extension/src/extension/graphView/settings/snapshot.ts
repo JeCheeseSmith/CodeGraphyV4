@@ -51,6 +51,7 @@ export function captureGraphViewSettingsSnapshot(
     maxFiles: config.get('maxFiles', DEFAULT_MAX_FILES),
     showFps: config.get('showFps', false),
     showMinimap: config.get('showMinimap', DEFAULT_SHOW_MINIMAP),
+    topologicalLayout: config.get('topologicalLayout', false),
     verboseDiagnostics: config.get('verboseDiagnostics', false),
     nodeSizeMode,
   };

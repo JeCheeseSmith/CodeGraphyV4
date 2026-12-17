@@ -22,6 +22,7 @@ export interface ISettingsSnapshot {
   pluginData: Record<string, unknown>;
   showLabels: boolean;
   showMinimap: boolean;
+  topologicalLayout: boolean;
   nodeSizeMode: NodeSizeMode;
   maxFiles: number;
   showFps: boolean;

@@ -16,6 +16,7 @@ export function buildGraphViewSettingsMessages(
       payload: {
         bidirectionalEdges: settings.bidirectionalEdges,
         showMinimap: settings.showMinimap,
+        topologicalLayout: settings.topologicalLayout,
         showOrphans: settings.showOrphans,
       },
     },
@@ -55,6 +56,7 @@ export function buildGraphViewAllSettingsMessages(
         directionColor: snapshot.directionColor,
         showLabels: snapshot.showLabels,
         showMinimap: snapshot.showMinimap,
+        topologicalLayout: snapshot.topologicalLayout,
       }),
     ],
     postGroupMessages: [

@@ -12,7 +12,7 @@ export interface CreateGraphViewportSurfacePropsInput {
   sharedProps: ViewportProps['surface2dProps']['sharedProps'];
   viewState: Pick<
     GraphViewStoreState,
-    'graphViewVisible' | 'particleSize' | 'particleSpeed' | 'physicsSettings' | 'showFps' | 'showMinimap'
+    'graphViewVisible' | 'particleSize' | 'particleSpeed' | 'physicsSettings' | 'showFps'     | 'showMinimap' | 'topologicalLayout'
   >;
 }
 
@@ -49,6 +49,7 @@ export function createGraphViewportSurfaceProps({
       physicsSettings: viewState.physicsSettings,
       showFps: viewState.showFps,
       showMinimap: viewState.showMinimap,
+      topologicalLayout: viewState.topologicalLayout,
       sharedProps,
     },
   };

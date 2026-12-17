@@ -12,6 +12,7 @@ export interface IGraphViewSettingsSnapshot {
   directionColor: string;
   showLabels: boolean;
   showMinimap: boolean;
+  topologicalLayout: boolean;
 }
 
 interface IGraphViewSettingsReader {
@@ -48,5 +49,6 @@ export function readGraphViewSettings(
     ),
     showLabels: config.get<boolean>('showLabels', true),
     showMinimap: config.get<boolean>('showMinimap', DEFAULT_SHOW_MINIMAP),
+    topologicalLayout: config.get<boolean>('topologicalLayout', false),
   };
 }

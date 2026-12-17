@@ -47,6 +47,7 @@ function physicsFixture(tick: (node: FGNode, alpha?: number) => void): {
       },
     },
     pointerSessionRef: { current: null },
+    propsRef: { current: { topologicalLayout: false } },
     positionVersionRef: { current: 0 },
     rendererOperationalRef: { current: true },
     simulationClockRef: { current: createGraphLayoutFixedTimestepClock() },

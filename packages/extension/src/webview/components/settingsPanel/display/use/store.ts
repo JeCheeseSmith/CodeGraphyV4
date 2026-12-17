@@ -17,9 +17,11 @@ export type DisplayStoreState = {
   setParticleSpeed: (speed: number) => void;
   setShowLabels: (showLabels: boolean) => void;
   setShowMinimap: (showMinimap: boolean) => void;
+  setTopologicalLayout: (topologicalLayout: boolean) => void;
   setShowOrphans: (showOrphans: boolean) => void;
   showLabels: boolean;
   showMinimap: boolean;
+  topologicalLayout: boolean;
   showOrphans: boolean;
 };
 
@@ -39,9 +41,11 @@ export function useDisplayStore(): DisplayStoreState {
   const setParticleSpeed = useGraphStore((state) => state.setParticleSpeed);
   const setShowLabels = useGraphStore((state) => state.setShowLabels);
   const setShowMinimap = useGraphStore((state) => state.setShowMinimap);
+  const setTopologicalLayout = useGraphStore((state) => state.setTopologicalLayout);
   const setShowOrphans = useGraphStore((state) => state.setShowOrphans);
   const showLabels = useGraphStore((state) => state.showLabels);
   const showMinimap = useGraphStore((state) => state.showMinimap);
+  const topologicalLayout = useGraphStore((state) => state.topologicalLayout);
   const showOrphans = useGraphStore((state) => state.showOrphans);
 
   return {
@@ -60,9 +64,11 @@ export function useDisplayStore(): DisplayStoreState {
     setParticleSpeed,
     setShowLabels,
     setShowMinimap,
+    setTopologicalLayout,
     setShowOrphans,
     showLabels,
     showMinimap,
+    topologicalLayout,
     showOrphans,
   };
 }

@@ -47,6 +47,7 @@ export interface GraphState {
   particleSize: number;
   showLabels: boolean;
   showMinimap: boolean;
+  topologicalLayout: boolean;
   cssSnippets: Record<string, boolean>;
   graphViewportScale: number | null;
   nodeSizeMode: NodeSizeMode;
@@ -101,6 +102,7 @@ export interface GraphState {
   setBidirectionalMode: (mode: BidirectionalEdgeMode) => void;
   setShowLabels: (show: boolean) => void;
   setShowMinimap: (show: boolean) => void;
+  setTopologicalLayout: (enabled: boolean) => void;
   setCssSnippets: (snippets: Record<string, boolean>) => void;
   setDepthMode: (depthMode: boolean) => void;
   setMaxFiles: (max: number) => void;
