@@ -60,3 +60,37 @@ jobs:
           path: artifacts/vsix/*.vsix
           if-no-files-found: error
           retention-days: 30
+
+  github-release:
+    name: GitHub release
+    needs: vsix
+    if: ${{ github.event_name == 'push' && needs.vsix.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Download VSIX artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: vsix-*
+          path: vsix
+          merge-multiple: true
+
+      - name: Create GitHub release
+        shell: bash
+        run: |
+          version="$(jq -r '.version' packages/extension/package.json)"
+          tag="v${version}-build.${GITHUB_RUN_NUMBER}"
+
+          gh release create "$tag" vsix/*.vsix \
+            --target "$GITHUB_SHA" \
+            --title "CodeGraphy ${tag}" \
+            --prerelease \
+            --generate-notes
