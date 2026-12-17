@@ -1,17 +1,20 @@
 import React from 'react';
-import { mdiBullseye } from '@mdi/js';
+import { mdiBullseye, mdiLockOutline, mdiLockOpenOutline } from '@mdi/js';
 import { postMessage } from '../vscodeApi';
 import { useGraphStore } from '../store/state';
 import { Slider } from './ui/controls/slider';
 import { MdiIcon } from './icons/MdiIcon';
+import { Button } from './ui/button';
 
 const MIN_DEPTH = 1;
 
 export function DepthViewControls(): React.ReactElement | null {
   const depthMode = useGraphStore(state => state.depthMode);
+  const depthScopeLocked = useGraphStore(state => state.depthScopeLocked);
   const depthLimit = useGraphStore(state => state.depthLimit);
   const maxDepthLimit = useGraphStore(state => state.maxDepthLimit);
   const showMinimap = useGraphStore(state => state.showMinimap);
+  const setDepthScopeLocked = useGraphStore(state => state.setDepthScopeLocked);
   const effectiveDepthLimit = Math.min(depthLimit, maxDepthLimit);
   const isCompactControl = maxDepthLimit === MIN_DEPTH;
 
@@ -22,6 +25,12 @@ export function DepthViewControls(): React.ReactElement | null {
   const handleDepthChange = (value: number[]): void => {
     const nextDepthLimit = value[0] ?? effectiveDepthLimit;
     postMessage({ type: 'CHANGE_DEPTH_LIMIT', payload: { depthLimit: nextDepthLimit } });
+  };
+
+  const handleScopeLockChange = (): void => {
+    const locked = !depthScopeLocked;
+    setDepthScopeLocked(locked);
+    postMessage({ type: 'UPDATE_DEPTH_SCOPE_LOCKED', payload: { locked } });
   };
 
   return (
@@ -84,6 +93,23 @@ export function DepthViewControls(): React.ReactElement | null {
             </div>
           </>
         )}
+        <Button
+          type="button"
+          variant={depthScopeLocked ? 'secondary' : 'ghost'}
+          size="icon"
+          className="h-6 w-6 shrink-0"
+          aria-label={depthScopeLocked ? 'Unlock depth scope' : 'Lock depth scope'}
+          aria-pressed={depthScopeLocked}
+          title={depthScopeLocked
+            ? 'Unlock depth scope'
+            : 'Keep this depth scope while selecting other nodes'}
+          onClick={handleScopeLockChange}
+        >
+          <MdiIcon
+            path={depthScopeLocked ? mdiLockOutline : mdiLockOpenOutline}
+            size={14}
+          />
+        </Button>
       </div>
     </div>
   );

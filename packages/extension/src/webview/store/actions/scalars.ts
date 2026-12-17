@@ -9,6 +9,7 @@ export function createScalarActions(set: SetState) {
     setParticleSize: (size: number) => set({ particleSize: size }),
     setBidirectionalMode: (mode: GraphState['bidirectionalMode']) => set({ bidirectionalMode: mode }),
     setDepthMode: (depthMode: boolean) => set({ depthMode }),
+    setDepthScopeLocked: (depthScopeLocked: boolean) => set({ depthScopeLocked }),
     setMaxFiles: (max: number) => set({ maxFiles: max }),
     setShowFps: (enabled: boolean) => set({ showFps: enabled }),
     setVerboseDiagnostics: (enabled: boolean) => set({ verboseDiagnostics: enabled }),

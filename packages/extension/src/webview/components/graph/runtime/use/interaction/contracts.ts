@@ -20,6 +20,7 @@ export type GraphInteractionHandlersRuntime = ReturnType<typeof createGraphInter
 export interface UseGraphInteractionRuntimeOptions {
   dataRef: MutableRefObject<IGraphData>;
   depthMode: boolean;
+  depthScopeLocked?: boolean;
   fileInfoCacheRef: GraphRuntime['renderCaches']['fileInfoCacheRef'];
   graphContextSelection: GraphContextSelection;
   graphCursorRef: MutableRefObject<GraphCursorStyle>;

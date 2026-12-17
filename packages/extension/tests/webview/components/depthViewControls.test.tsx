@@ -52,6 +52,7 @@ describe('DepthViewControls', () => {
     sliderHarness.lastProps = null;
     graphStore.setState({
       depthMode: false,
+      depthScopeLocked: false,
       depthLimit: 1,
       maxDepthLimit: 10,
       showMinimap: true,
@@ -113,6 +114,28 @@ describe('DepthViewControls', () => {
     expect(postMessage).toHaveBeenCalledWith({
       type: 'CHANGE_DEPTH_LIMIT',
       payload: { depthLimit: 4 },
+    });
+  });
+
+  it('toggles the depth scope lock', () => {
+    graphStore.setState({
+      depthMode: true,
+      depthScopeLocked: false,
+    });
+
+    render(<DepthViewControls />);
+
+    const lockButton = screen.getByRole('button', { name: 'Lock depth scope' });
+    expect(lockButton).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(lockButton);
+
+    expect(graphStore.getState().depthScopeLocked).toBe(true);
+    expect(screen.getByRole('button', { name: 'Unlock depth scope' }))
+      .toHaveAttribute('aria-pressed', 'true');
+    expect(postMessage).toHaveBeenCalledWith({
+      type: 'UPDATE_DEPTH_SCOPE_LOCKED',
+      payload: { locked: true },
     });
   });
 

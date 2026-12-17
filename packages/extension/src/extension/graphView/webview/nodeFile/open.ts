@@ -3,6 +3,7 @@ import type { WebviewToExtensionMessage } from '../../../../shared/protocol/webv
 export interface GraphViewNodeFileOpenHandlers {
   canOpenPath?(filePath: string): boolean;
   setFocusedFile(filePath: string | undefined): void;
+  setDepthScopeLocked?(locked: boolean): void;
   openSelectedNode(nodeId: string): Promise<void>;
   activateNode(nodeId: string): Promise<void>;
   openFile(filePath: string): Promise<void>;
@@ -42,16 +43,26 @@ export async function applyNodeFileOpenMessage(
 ): Promise<boolean> {
   switch (message.type) {
     case 'NODE_SELECTED':
-      if (ignoreClosedPath(handlers, message.payload.nodeId, true)) {
+      if (ignoreClosedPath(
+        handlers,
+        message.payload.nodeId,
+        !message.payload.preserveFocus,
+      )) {
         return true;
       }
 
-      handlers.setFocusedFile(message.payload.nodeId);
+      if (!message.payload.preserveFocus) {
+        handlers.setFocusedFile(message.payload.nodeId);
+      }
       void handlers.openSelectedNode(message.payload.nodeId);
       return true;
 
     case 'CLEAR_FOCUSED_FILE':
       handlers.setFocusedFile(undefined);
+      return true;
+
+    case 'UPDATE_DEPTH_SCOPE_LOCKED':
+      handlers.setDepthScopeLocked?.(message.payload.locked);
       return true;
 
     case 'NODE_DOUBLE_CLICKED':

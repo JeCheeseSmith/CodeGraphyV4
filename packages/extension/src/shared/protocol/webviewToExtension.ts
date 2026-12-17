@@ -21,7 +21,7 @@ export interface WebviewReadyPayload {
 }
 
 export type WebviewToExtensionMessage =
-  | { type: 'NODE_SELECTED'; payload: { nodeId: string } }
+  | { type: 'NODE_SELECTED'; payload: { nodeId: string; preserveFocus?: boolean } }
   | { type: 'NODE_DOUBLE_CLICKED'; payload: { nodeId: string } }
   | { type: 'CLEAR_FOCUSED_FILE' }
   | { type: 'WEBVIEW_READY'; payload: WebviewReadyPayload | null }
@@ -52,6 +52,7 @@ export type WebviewToExtensionMessage =
   | { type: 'UNDO' }
   | { type: 'REDO' }
   | { type: 'UPDATE_DEPTH_MODE'; payload: { depthMode: boolean } }
+  | { type: 'UPDATE_DEPTH_SCOPE_LOCKED'; payload: { locked: boolean } }
   | { type: 'CHANGE_DEPTH_LIMIT'; payload: { depthLimit: number } }
   | { type: 'UPDATE_LEGENDS'; payload: { legends: IGroup[]; iconImports?: LegendIconImport[] } }
   | { type: 'UPDATE_DEFAULT_LEGEND_VISIBILITY'; payload: { legendId: string; visible: boolean } }

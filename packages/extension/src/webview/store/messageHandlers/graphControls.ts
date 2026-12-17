@@ -62,7 +62,10 @@ export function handleSettingsUpdated(
 export function handleDepthModeUpdated(
   message: Extract<ExtensionToWebviewMessage, { type: 'DEPTH_MODE_UPDATED' }>,
 ): PartialState {
-  return { depthMode: message.payload.depthMode };
+  return {
+    depthMode: message.payload.depthMode,
+    ...(!message.payload.depthMode && { depthScopeLocked: false }),
+  };
 }
 
 export function handlePhysicsSettingsUpdated(

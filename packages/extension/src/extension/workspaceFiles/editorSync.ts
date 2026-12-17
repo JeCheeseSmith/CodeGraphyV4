@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import type { GraphViewProvider } from '../graphViewProvider';
 import { cancelPendingFocusedFileClear, scheduleFocusedFileClear } from './focusedFileClear';
 import { hasVisibleWorkspaceFileEditor } from './visibleEditor';
+import { isDepthScopeLocked } from './depthScopeLock';
 
 export async function syncActiveEditor(
   provider: GraphViewProvider,
@@ -18,7 +19,9 @@ export async function syncActiveEditor(
       );
       if (!relativePath.startsWith('..')) {
         const normalizedPath = relativePath.replace(/\\/g, '/');
-        provider.setFocusedFile(normalizedPath);
+        if (!isDepthScopeLocked(provider)) {
+          provider.setFocusedFile(normalizedPath);
+        }
         provider.emitEvent('workspace:activeEditorChanged', { filePath: normalizedPath });
         return;
       }

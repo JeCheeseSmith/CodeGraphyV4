@@ -28,6 +28,7 @@ export interface GraphViewPrimaryMessageContext {
   activateNode(nodeId: string): Promise<void>;
   canOpenPath(filePath: string): boolean;
   setFocusedFile(filePath: string | undefined): void;
+  setDepthScopeLocked?(locked: boolean): void;
   openFile(filePath: string): Promise<void>;
   openInEditor(): void;
   revealInExplorer(filePath: string): Promise<void>;

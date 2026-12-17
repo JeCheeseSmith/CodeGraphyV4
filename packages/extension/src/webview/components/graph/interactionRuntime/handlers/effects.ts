@@ -29,10 +29,19 @@ export function createEffectHandlers(
   handlers: EffectCallbackHandlers,
 ): EffectHandlers {
   const previewNode = (nodeId: string): void => {
-    postMessage({ type: 'NODE_SELECTED', payload: { nodeId } });
+    postMessage({
+      type: 'NODE_SELECTED',
+      payload: {
+        nodeId,
+        preserveFocus: dependencies.depthMode && dependencies.depthScopeLocked,
+      },
+    });
   };
 
   const clearFocusedFile = (): void => {
+    if (dependencies.depthMode && dependencies.depthScopeLocked) {
+      return;
+    }
     postMessage({ type: 'CLEAR_FOCUSED_FILE' });
   };
 

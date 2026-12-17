@@ -43,4 +43,6 @@ export type GraphViewProviderPrimaryActions = Pick<
   | 'sendMessage'
   | 'applyViewTransform'
   | 'smartRebuild'
->;
+> & {
+  setDepthScopeLocked(locked: boolean): void;
+};

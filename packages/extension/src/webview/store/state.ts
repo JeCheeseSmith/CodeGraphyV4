@@ -53,6 +53,7 @@ export interface GraphState {
   nodeSizeMode: NodeSizeMode;
   physicsSettings: IPhysicsSettings;
   depthMode: boolean;
+  depthScopeLocked: boolean;
   depthLimit: number;
   maxDepthLimit: number;
   legends: IGroup[];
@@ -105,6 +106,7 @@ export interface GraphState {
   setTopologicalLayout: (enabled: boolean) => void;
   setCssSnippets: (snippets: Record<string, boolean>) => void;
   setDepthMode: (depthMode: boolean) => void;
+  setDepthScopeLocked: (locked: boolean) => void;
   setMaxFiles: (max: number) => void;
   setShowFps: (enabled: boolean) => void;
   setVerboseDiagnostics: (enabled: boolean) => void;

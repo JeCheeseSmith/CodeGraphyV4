@@ -34,6 +34,7 @@ import { readGraphViewportScale } from './viewportScale';
 export function useGraphInteractionRuntime({
   dataRef,
   depthMode,
+  depthScopeLocked = false,
   fileInfoCacheRef,
   graphContextSelection,
   graphCursorRef,
@@ -70,6 +71,7 @@ export function useGraphInteractionRuntime({
       containerRef: refs.containerRef,
       dataRef,
       depthMode,
+      depthScopeLocked,
       fg2dRef: refs.fg2dRef,
       fileInfoCacheRef,
       graphCursorRef,
@@ -87,6 +89,7 @@ export function useGraphInteractionRuntime({
     [
       dataRef,
       depthMode,
+      depthScopeLocked,
       fileInfoCacheRef,
       graphCursorRef,
       graphDataRef,

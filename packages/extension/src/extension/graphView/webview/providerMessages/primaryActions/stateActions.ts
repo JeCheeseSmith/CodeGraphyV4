@@ -1,5 +1,6 @@
 import type { GraphViewProviderMessageListenerSource } from '../listener';
 import type { GraphViewProviderPrimaryActions } from './types';
+import { setDepthScopeLocked } from '../../../../workspaceFiles/depthScopeLock';
 
 type StateActions = Pick<
   GraphViewProviderPrimaryActions,
@@ -16,7 +17,12 @@ export function createStateActions(source: GraphViewProviderMessageListenerSourc
   return {
     undo: () => source.undo(),
     redo: () => source.redo(),
-    setDepthMode: depthMode => source.setDepthMode(depthMode),
+    setDepthMode: depthMode => {
+      if (!depthMode) {
+        setDepthScopeLocked(source, false);
+      }
+      return source.setDepthMode(depthMode);
+    },
     setDepthLimit: depthLimit => source.setDepthLimit(depthLimit),
     sendPhysicsSettings: () => source._sendPhysicsSettings(),
     updatePhysicsSetting: (key, value) => source._updatePhysicsSetting(key, value),

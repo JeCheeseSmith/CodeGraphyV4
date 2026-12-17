@@ -5,6 +5,7 @@ import {
   resolveGraphOpenPath,
 } from './pathResolution';
 import type { GraphViewProviderPrimaryActions } from './types';
+import { setDepthScopeLocked } from '../../../../workspaceFiles/depthScopeLock';
 
 type FileActions = Pick<
   GraphViewProviderPrimaryActions,
@@ -12,6 +13,7 @@ type FileActions = Pick<
   | 'activateNode'
   | 'canOpenPath'
   | 'setFocusedFile'
+  | 'setDepthScopeLocked'
   | 'openFile'
   | 'revealInExplorer'
   | 'copyToClipboard'
@@ -30,6 +32,7 @@ export function createFileActions(source: GraphViewProviderMessageListenerSource
     activateNode: nodeId => source._activateNode(resolveGraphOpenPath(source, nodeId)),
     canOpenPath: filePath => canOpenGraphPath(source, filePath),
     setFocusedFile: filePath => source.setFocusedFile(filePath),
+    setDepthScopeLocked: locked => setDepthScopeLocked(source, locked),
     openFile: filePath => source._openFile(resolveGraphOpenPath(source, filePath)),
     revealInExplorer: filePath => source._revealInExplorer(resolveGraphOpenPath(source, filePath)),
     copyToClipboard: text => source._copyToClipboard(text),

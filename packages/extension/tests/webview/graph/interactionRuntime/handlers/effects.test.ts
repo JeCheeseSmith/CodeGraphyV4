@@ -23,7 +23,10 @@ describe('graph/effectHandlers', () => {
     handlers.previewNode('src/app.ts');
     handlers.requestNodeOpenById('src/app.ts');
 
-    expect(findMessage('NODE_SELECTED')?.payload.nodeId).toBe('src/app.ts');
+    expect(findMessage('NODE_SELECTED')?.payload).toEqual({
+      nodeId: 'src/app.ts',
+      preserveFocus: false,
+    });
     expect(findMessage('NODE_DOUBLE_CLICKED')?.payload.nodeId).toBe('src/app.ts');
   });
 
@@ -42,6 +45,31 @@ describe('graph/effectHandlers', () => {
     handlers.applyGraphInteractionEffects([{ kind: 'clearFocusedFile' }]);
 
     expect(findMessage('CLEAR_FOCUSED_FILE')).toEqual({ type: 'CLEAR_FOCUSED_FILE' });
+  });
+
+  it('preserves the focused depth scope while locked', () => {
+    clearSentMessages();
+    const handlers = createEffectHandlers(createInteractionDependencies({
+      depthMode: true,
+      depthScopeLocked: true,
+    }), {
+      clearSelection: vi.fn(),
+      focusNodeById: vi.fn(),
+      openBackgroundContextMenu: vi.fn(),
+      openEdgeContextMenu: vi.fn(),
+      openNodeContextMenu: vi.fn(),
+      selectOnlyNode: vi.fn(),
+      setSelection: vi.fn(),
+    });
+
+    handlers.previewNode('src/app.ts');
+    handlers.applyGraphInteractionEffects([{ kind: 'clearFocusedFile' }]);
+
+    expect(findMessage('NODE_SELECTED')?.payload).toEqual({
+      nodeId: 'src/app.ts',
+      preserveFocus: true,
+    });
+    expect(findMessage('CLEAR_FOCUSED_FILE')).toBeUndefined();
   });
 
   it('routes interaction effects through the provided handlers', () => {

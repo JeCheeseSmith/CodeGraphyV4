@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import type { GraphViewProvider } from '../graphViewProvider';
 import { hasVisibleWorkspaceFileEditor } from './visibleEditor';
+import { isDepthScopeLocked } from './depthScopeLock';
 
 const ACTIVE_EDITOR_CLEAR_DELAY_MS = 150;
 const pendingFocusedFileClears = new WeakMap<GraphViewProvider, ReturnType<typeof setTimeout>>();
@@ -26,6 +27,10 @@ export function scheduleFocusedFileClear(provider: GraphViewProvider): void {
     }
 
     if (hasVisibleWorkspaceFileEditor(vscode.workspace.workspaceFolders, vscode.window.visibleTextEditors)) {
+      return;
+    }
+
+    if (isDepthScopeLocked(provider)) {
       return;
     }
 

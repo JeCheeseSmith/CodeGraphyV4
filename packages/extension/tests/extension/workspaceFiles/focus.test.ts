@@ -8,6 +8,7 @@ import {
   scheduleFocusedFileClear,
 } from '../../../src/extension/workspaceFiles/focusedFileClear';
 import { hasVisibleWorkspaceFileEditor } from '../../../src/extension/workspaceFiles/visibleEditor';
+import { setDepthScopeLocked } from '../../../src/extension/workspaceFiles/depthScopeLock';
 
 function makeProvider() {
   return {
@@ -91,6 +92,26 @@ describe('workspaceFiles/focus', () => {
     expect(provider.emitEvent).toHaveBeenCalledWith('workspace:activeEditorChanged', {
       filePath: 'src/app.ts',
     });
+  });
+
+  it('keeps a locked depth scope when the active editor changes', async () => {
+    const provider = makeProvider();
+    (vscode.workspace as unknown as { workspaceFolders: unknown[] }).workspaceFolders = [
+      { uri: { fsPath: '/workspace' } },
+    ];
+    setDepthScopeLocked(provider, true);
+
+    await syncActiveEditor(provider as never, {
+      document: {
+        uri: { scheme: 'file', fsPath: '/workspace/src/other.ts' },
+      },
+    } as never);
+
+    expect(provider.setFocusedFile).not.toHaveBeenCalled();
+    expect(provider.emitEvent).toHaveBeenCalledWith('workspace:activeEditorChanged', {
+      filePath: 'src/other.ts',
+    });
+    setDepthScopeLocked(provider, false);
   });
 
   it('schedules a focus clear when no editor is active and no workspace editor remains visible', () => {

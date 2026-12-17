@@ -33,6 +33,7 @@ export const INITIAL_STATE: GraphStateFields = {
   nodeSizeMode: 'connections' as const,
   physicsSettings: DEFAULT_PHYSICS,
   depthMode: false,
+  depthScopeLocked: false,
   depthLimit: 1,
   maxDepthLimit: 10,
   legends: [],

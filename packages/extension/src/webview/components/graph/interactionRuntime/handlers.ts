@@ -19,6 +19,7 @@ export interface GraphInteractionHandlersDependencies {
   containerRef: MutableRefObject<HTMLDivElement | null>;
   dataRef: MutableRefObject<IGraphData>;
   depthMode?: boolean;
+  depthScopeLocked?: boolean;
   fg2dRef: MutableRefObject<OwnedGraph2dControls | undefined>;
   fileInfoCacheRef: MutableRefObject<Map<string, IFileInfo>>;
   graphCursorRef: MutableRefObject<GraphCursorStyle>;

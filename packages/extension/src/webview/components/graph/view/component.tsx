@@ -23,6 +23,7 @@ import { useGraphInteractionRuntime } from '../runtime/use/interaction';
 import { useGraphRuntime } from '../runtime/use/state';
 import { GraphViewportShell } from '../viewport/shell';
 import { ThemeKind } from '../../../theme/useTheme';
+import { useGraphStore } from '../../../store/state';
 import type { WebviewPluginHost } from '../../../pluginHost/manager';
 import { useGraphViewContributions } from '../../../pluginHost/useGraphViewContributions';
 import { useGraphAppearance } from '../appearance/use';
@@ -68,6 +69,7 @@ export default function Graph({
 }: GraphProps): React.ReactElement {
   const viewState = useGraphViewStoreState();
   const legends = useGraphLegends();
+  const depthScopeLocked = useGraphStore(state => state.depthScopeLocked);
   const appearance = useGraphAppearance(theme);
   const pluginContributions = useGraphViewContributions(pluginHost);
   const graphViewContributions = hasGraphViewContributions(pluginContributions)
@@ -96,6 +98,7 @@ export default function Graph({
   const interactions = useGraphInteractionRuntime({
     dataRef: graphRuntime.dataRef,
     depthMode: viewState.depthMode,
+    depthScopeLocked,
     fileInfoCacheRef: graphRuntime.renderCaches.fileInfoCacheRef,
     graphContextSelection: graphRuntime.context.selection,
     graphCursorRef: graphRuntime.graphCursorRef,

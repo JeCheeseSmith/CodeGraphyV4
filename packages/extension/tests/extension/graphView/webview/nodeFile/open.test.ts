@@ -10,6 +10,7 @@ function createHandlers(
   return {
     canOpenPath: vi.fn(() => true),
     setFocusedFile: vi.fn(),
+    setDepthScopeLocked: vi.fn(),
     openSelectedNode: vi.fn(() => Promise.resolve()),
     activateNode: vi.fn(() => Promise.resolve()),
     openFile: vi.fn(() => Promise.resolve()),
@@ -29,6 +30,22 @@ describe('graph view node/file open message', () => {
     expect(handled).toBe(true);
     expect(handlers.setFocusedFile).toHaveBeenCalledWith('src/app.ts');
     expect(handlers.openSelectedNode).toHaveBeenCalledWith('src/app.ts');
+  });
+
+  it('previews another node without changing a locked depth focus', async () => {
+    const handlers = createHandlers();
+
+    const handled = await applyNodeFileOpenMessage(
+      {
+        type: 'NODE_SELECTED',
+        payload: { nodeId: 'src/other.ts', preserveFocus: true },
+      },
+      handlers,
+    );
+
+    expect(handled).toBe(true);
+    expect(handlers.setFocusedFile).not.toHaveBeenCalled();
+    expect(handlers.openSelectedNode).toHaveBeenCalledWith('src/other.ts');
   });
 
   it('activates the node on double click', async () => {
@@ -54,6 +71,18 @@ describe('graph view node/file open message', () => {
     expect(handlers.setFocusedFile).toHaveBeenCalledWith(undefined);
     expect(handlers.openSelectedNode).not.toHaveBeenCalled();
     expect(handlers.activateNode).not.toHaveBeenCalled();
+  });
+
+  it('updates the transient depth scope lock', async () => {
+    const handlers = createHandlers();
+
+    const handled = await applyNodeFileOpenMessage(
+      { type: 'UPDATE_DEPTH_SCOPE_LOCKED', payload: { locked: true } },
+      handlers,
+    );
+
+    expect(handled).toBe(true);
+    expect(handlers.setDepthScopeLocked).toHaveBeenCalledWith(true);
   });
 
   it('opens files directly', async () => {
