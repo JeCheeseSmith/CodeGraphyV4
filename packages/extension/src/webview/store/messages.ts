@@ -10,6 +10,7 @@ import {
   handleLegendsUpdated,
   handleFilterPatternsUpdated,
   handleDepthModeUpdated,
+  handleDepthScopeLockUpdated,
   handlePhysicsSettingsUpdated,
   handleDepthLimitUpdated,
   handleDepthLimitRangeUpdated,
@@ -71,6 +72,10 @@ export const MESSAGE_HANDLERS: Record<
   DEPTH_MODE_UPDATED: (msg) =>
     handleDepthModeUpdated(
       msg as Extract<ExtensionToWebviewMessage, { type: 'DEPTH_MODE_UPDATED' }>
+    ),
+  DEPTH_SCOPE_LOCK_UPDATED: (msg) =>
+    handleDepthScopeLockUpdated(
+      msg as Extract<ExtensionToWebviewMessage, { type: 'DEPTH_SCOPE_LOCK_UPDATED' }>
     ),
   LEGENDS_UPDATED: (msg, ctx) =>
     handleLegendsUpdated(

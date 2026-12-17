@@ -169,8 +169,21 @@
 			{
 				"command": "codegraphy.toggleDepthMode",
 				"title": "CodeGraphy: Toggle Depth Mode"
+			},
+			{
+				"command": "codegraphy.openDependencyGraph",
+				"title": "CodeGraphy: Open Dependency Graph"
 			}
 		],
+		"menus": {
+			"explorer/context": [
+				{
+					"command": "codegraphy.openDependencyGraph",
+					"when": "resourceScheme == file",
+					"group": "navigation@10"
+				}
+			]
+		},
 		"keybindings": [
 			{
 				"command": "codegraphy.fitView",

@@ -68,6 +68,12 @@ export function handleDepthModeUpdated(
   };
 }
 
+export function handleDepthScopeLockUpdated(
+  message: Extract<ExtensionToWebviewMessage, { type: 'DEPTH_SCOPE_LOCK_UPDATED' }>,
+): PartialState {
+  return { depthScopeLocked: message.payload.locked };
+}
+
 export function handlePhysicsSettingsUpdated(
   message: Extract<ExtensionToWebviewMessage, { type: 'PHYSICS_SETTINGS_UPDATED' }>,
 ): PartialState {

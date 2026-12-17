@@ -79,4 +79,21 @@ describe('core/views/depth/transform', () => {
       'lib->deep',
     ]);
   });
+
+  it('keeps every selected file as a depth root', () => {
+    const result = filterDepthGraph(
+      sampleData,
+      context({
+        depthRootFiles: ['src/app.ts', 'src/leaf.ts'],
+        depthLimit: 1,
+      }),
+    );
+
+    expect(result.nodes.map((node) => [node.id, node.depthLevel])).toEqual([
+      ['src/app.ts', 0],
+      ['src/lib.ts', 1],
+      ['src/deep.ts', 1],
+      ['src/leaf.ts', 0],
+    ]);
+  });
 });

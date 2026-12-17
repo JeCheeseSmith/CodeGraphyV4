@@ -28,14 +28,28 @@ export function walkDepthFromNode(
   depthLimit: number,
   adjacencyList: Map<string, Set<string>>,
 ): Map<string, number> {
+  return walkDepthFromNodes(
+    rootNodeId ? [rootNodeId] : [],
+    depthLimit,
+    adjacencyList,
+  );
+}
+
+export function walkDepthFromNodes(
+  rootNodeIds: readonly string[],
+  depthLimit: number,
+  adjacencyList: Map<string, Set<string>>,
+): Map<string, number> {
   const depths = new Map<string, number>();
+  const queue: Array<{ nodeId: string; depth: number }> = [];
 
-  if (!rootNodeId || !adjacencyList.has(rootNodeId)) {
-    return depths;
+  for (const rootNodeId of rootNodeIds) {
+    if (!adjacencyList.has(rootNodeId) || depths.has(rootNodeId)) {
+      continue;
+    }
+    depths.set(rootNodeId, 0);
+    queue.push({ nodeId: rootNodeId, depth: 0 });
   }
-
-  const queue: Array<{ nodeId: string; depth: number }> = [{ nodeId: rootNodeId, depth: 0 }];
-  depths.set(rootNodeId, 0);
 
   for (let index = 0; index < queue.length; index += 1) {
     const current = queue[index];

@@ -36,6 +36,7 @@ export class Position {
 }
 
 export const workspace = {
+  getWorkspaceFolder: vi.fn(),
   getConfiguration: vi.fn(() => ({
     get: vi.fn(),
     inspect: vi.fn(() => undefined),
@@ -57,6 +58,13 @@ export const workspace = {
     stat: vi.fn(),
   },
 };
+
+export enum FileType {
+  Unknown = 0,
+  File = 1,
+  Directory = 2,
+  SymbolicLink = 64,
+}
 
 export const extensions = {
   getExtension: vi.fn(),

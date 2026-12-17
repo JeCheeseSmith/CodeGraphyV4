@@ -59,6 +59,7 @@ export type ExtensionToWebviewMessage =
   | { type: 'REQUEST_EXPORT_MD' }
   | { type: 'REQUEST_OPEN_IN_EDITOR' }
   | { type: 'DEPTH_MODE_UPDATED'; payload: { depthMode: boolean } }
+  | { type: 'DEPTH_SCOPE_LOCK_UPDATED'; payload: { locked: boolean } }
   | { type: 'PHYSICS_SETTINGS_UPDATED'; payload: IPhysicsSettings }
   | { type: 'DEPTH_LIMIT_UPDATED'; payload: { depthLimit: number } }
   | { type: 'DEPTH_LIMIT_RANGE_UPDATED'; payload: { maxDepthLimit: number } }

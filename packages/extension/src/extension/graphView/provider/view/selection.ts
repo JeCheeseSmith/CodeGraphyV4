@@ -4,6 +4,7 @@ import type { ExtensionToWebviewMessage } from '../../../../shared/protocol/exte
 import { updateCodeGraphyConfigurationSilently } from '../../../repoSettings/current';
 import {
   getGraphViewDepthLimit,
+  setGraphViewDepthRootFiles,
   setGraphViewDepthLimit,
   setGraphViewFocusedFile,
 } from '../../view/selection';
@@ -20,6 +21,7 @@ export interface GraphViewProviderViewSelectionMethodsSource {
 export interface GraphViewProviderViewSelectionMethods {
   setDepthMode(depthMode: boolean): Promise<void>;
   setFocusedFile(filePath: string | undefined): void;
+  setDepthRootFiles(filePaths: readonly string[]): void;
   setDepthLimit(depthLimit: number): Promise<void>;
   getDepthLimit(): number;
 }
@@ -27,6 +29,7 @@ export interface GraphViewProviderViewSelectionMethods {
 export interface GraphViewProviderViewSelectionMethodDependencies {
   persistSetting(key: string, value: unknown): PromiseLike<void>;
   setFocusedFile: typeof setGraphViewFocusedFile;
+  setDepthRootFiles: typeof setGraphViewDepthRootFiles;
   setDepthLimit: typeof setGraphViewDepthLimit;
   getDepthLimit: typeof getGraphViewDepthLimit;
   defaultDepthLimit: number;
@@ -37,6 +40,7 @@ export interface GraphViewProviderViewSelectionMethodDependencies {
 function createDefaultGraphViewProviderViewSelectionMethodDependencies(): GraphViewProviderViewSelectionMethodDependencies {
   return {
     setFocusedFile: setGraphViewFocusedFile,
+    setDepthRootFiles: setGraphViewDepthRootFiles,
     setDepthLimit: setGraphViewDepthLimit,
     getDepthLimit: getGraphViewDepthLimit,
     persistSetting: (key, value) => updateCodeGraphyConfigurationSilently(key, value),
@@ -62,8 +66,18 @@ export function createGraphViewProviderViewSelectionMethods(
     });
   };
 
+  const setDepthRootFiles = (filePaths: readonly string[]): void => {
+    dependencies.setDepthRootFiles(source, filePaths, {
+      applyViewTransform: () => callApplyViewTransform(),
+      sendMessage: message => source._sendMessage(message as ExtensionToWebviewMessage),
+    });
+  };
+
   const setDepthMode = async (depthMode: boolean): Promise<void> => {
     source._depthMode = depthMode;
+    if (!depthMode) {
+      source._viewContext.depthRootFiles = undefined;
+    }
     await dependencies.persistSetting(dependencies.depthModeKey ?? 'depthMode', depthMode);
     callApplyViewTransform();
     source._sendMessage({
@@ -89,6 +103,7 @@ export function createGraphViewProviderViewSelectionMethods(
   return {
     setDepthMode,
     setFocusedFile,
+    setDepthRootFiles,
     setDepthLimit,
     getDepthLimit,
   };

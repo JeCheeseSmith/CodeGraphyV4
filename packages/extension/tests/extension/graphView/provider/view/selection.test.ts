@@ -152,6 +152,7 @@ function createDependencies(
   };
   return {
     setFocusedFile: vi.fn(),
+    setDepthRootFiles: vi.fn(),
     setDepthLimit: vi.fn(async () => undefined),
     getDepthLimit: vi.fn((viewContext: IViewContext, defaultDepthLimit: number) =>
       viewContext.depthLimit ?? defaultDepthLimit,

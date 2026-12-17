@@ -49,6 +49,7 @@ export interface IStoreFields {
   nodeSizeMode: NodeSizeMode;
   physicsSettings: IPhysicsSettings;
   depthMode: boolean;
+  depthScopeLocked: boolean;
   depthLimit: number;
   maxDepthLimit: number;
   legends: IGroup[];

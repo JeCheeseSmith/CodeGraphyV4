@@ -3,11 +3,38 @@ import type { IGraphData } from '../../../../src/shared/graph/contracts';
 import type { IViewContext } from '../../../../src/core/views/contracts';
 import {
   getGraphViewDepthLimit,
+  setGraphViewDepthRootFiles,
   setGraphViewDepthLimit,
   setGraphViewFocusedFile,
 } from '../../../../src/extension/graphView/view/selection';
 
 describe('graphView/view/selection', () => {
+  it('uses all selected files as depth roots', () => {
+    const state = {
+      _depthMode: true,
+      _graphData: { nodes: [], edges: [] } satisfies IGraphData,
+      _viewContext: {
+        activePlugins: new Set<string>(),
+        depthRootFiles: undefined,
+        focusedFile: undefined,
+      } satisfies IViewContext,
+    };
+    const applyViewTransform = vi.fn();
+    const sendMessage = vi.fn();
+
+    setGraphViewDepthRootFiles(state, ['src/app.ts', 'src/lib.ts', 'src/app.ts'], {
+      applyViewTransform,
+      sendMessage,
+    });
+
+    expect(state._viewContext.depthRootFiles).toEqual([
+      'src/app.ts',
+      'src/lib.ts',
+    ]);
+    expect(state._viewContext.focusedFile).toBe('src/app.ts');
+    expect(applyViewTransform).toHaveBeenCalledOnce();
+  });
+
   it('updates focused file and re-sends graph data only in depth mode', () => {
     const state = {
       _depthMode: true,

@@ -4,7 +4,7 @@ import { getExportCommands } from './export';
 
 export interface CommandDefinition {
   id: string;
-  handler: () => void | Promise<void>;
+  handler: (...args: unknown[]) => void | Promise<void>;
 }
 
 /** Returns all CodeGraphy command definitions. */

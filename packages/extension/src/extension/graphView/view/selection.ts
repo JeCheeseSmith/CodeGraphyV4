@@ -7,6 +7,31 @@ interface GraphViewSelectionState {
   _viewContext: IViewContext;
 }
 
+export function setGraphViewDepthRootFiles(
+  state: GraphViewSelectionState,
+  filePaths: readonly string[],
+  {
+    applyViewTransform,
+    sendMessage,
+  }: SetGraphViewFocusDependencies,
+): void {
+  const nextRootFiles = [...new Set(filePaths)];
+  state._viewContext.depthRootFiles = nextRootFiles.length > 0
+    ? nextRootFiles
+    : undefined;
+  state._viewContext.focusedFile = nextRootFiles[0];
+
+  sendMessage({
+    type: 'ACTIVE_FILE_UPDATED',
+    payload: { filePath: nextRootFiles[0] },
+  });
+
+  if (state._depthMode) {
+    applyViewTransform();
+    sendMessage({ type: 'GRAPH_DATA_UPDATED', payload: state._graphData });
+  }
+}
+
 interface SetGraphViewFocusDependencies {
   applyViewTransform: () => void;
   sendMessage: (message: unknown) => void;
@@ -32,6 +57,7 @@ export function setGraphViewFocusedFile(
   }
 
   state._viewContext.focusedFile = filePath;
+  state._viewContext.depthRootFiles = undefined;
 
   sendMessage({
     type: 'ACTIVE_FILE_UPDATED',

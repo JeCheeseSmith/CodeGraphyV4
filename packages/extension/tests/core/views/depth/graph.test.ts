@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { IGraphData } from '../../../../src/shared/graph/contracts';
-import { buildUndirectedAdjacencyList, walkDepthFromNode } from '../../../../src/core/views/depth/graph';
+import {
+  buildUndirectedAdjacencyList,
+  walkDepthFromNode,
+  walkDepthFromNodes,
+} from '../../../../src/core/views/depth/graph';
 
 const sampleData: IGraphData = {
   nodes: [
@@ -56,5 +60,15 @@ describe('core/views/depth/graph', () => {
     const adjacency = buildUndirectedAdjacencyList(sampleData);
 
     expect(walkDepthFromNode(undefined, 2, adjacency)).toEqual(new Map());
+  });
+
+  it('walks from multiple roots using the nearest depth', () => {
+    const adjacency = buildUndirectedAdjacencyList(sampleData);
+
+    expect([...walkDepthFromNodes(['a', 'c'], 1, adjacency).entries()]).toEqual([
+      ['a', 0],
+      ['c', 0],
+      ['b', 1],
+    ]);
   });
 });

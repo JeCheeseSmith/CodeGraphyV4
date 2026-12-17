@@ -55,6 +55,7 @@ function createTarget() {
   };
   const viewSelectionMethods = {
     setFocusedFile: vi.fn(),
+    setDepthRootFiles: vi.fn(),
     setDepthMode: vi.fn(async () => undefined),
     setDepthLimit: vi.fn(async () => undefined),
     getDepthLimit: vi.fn(() => 7),
@@ -95,6 +96,7 @@ function createTarget() {
     queryGraph: vi.fn(),
     setDepthMode: vi.fn(async () => undefined),
     setFocusedFile: vi.fn(),
+    setDepthRootFiles: vi.fn(),
     setDepthLimit: vi.fn(async () => undefined),
     getDepthLimit: vi.fn(() => 7),
     openInEditor: vi.fn(),

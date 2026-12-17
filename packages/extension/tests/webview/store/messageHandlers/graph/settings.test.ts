@@ -4,6 +4,7 @@ import {
   handleDepthLimitRangeUpdated,
   handleDepthLimitUpdated,
   handleDepthModeUpdated,
+  handleDepthScopeLockUpdated,
   handleDirectionSettingsUpdated,
   handleFilterPatternsUpdated,
   handleLegendsUpdated,
@@ -51,6 +52,11 @@ describe('graph message handlers: settings',()=>{
         type: 'DEPTH_MODE_UPDATED',
         payload: { depthMode: true },
       })).toEqual({ depthMode: true });
+
+      expect(handleDepthScopeLockUpdated({
+        type: 'DEPTH_SCOPE_LOCK_UPDATED',
+        payload: { locked: true },
+      })).toEqual({ depthScopeLocked: true });
   
       expect(handlePhysicsSettingsUpdated({
         type: 'PHYSICS_SETTINGS_UPDATED',

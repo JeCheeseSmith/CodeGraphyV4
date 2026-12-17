@@ -71,6 +71,7 @@ export interface GraphViewProviderPublicMethods {
   queryGraph: (request: GraphQueryRequest) => GraphQueryResult;
   setDepthMode: (depthMode: boolean) => Promise<void>;
   setFocusedFile: (filePath: string | undefined) => void;
+  setDepthRootFiles: (filePaths: readonly string[]) => void;
   setDepthLimit: (depthLimit: number) => Promise<void>;
   getDepthLimit: () => number;
   openInEditor: () => void;
@@ -125,6 +126,8 @@ export function assignGraphViewProviderPublicMethods(
   target.queryGraph = request => target._methodContainers.query.queryGraph(request);
   target.setDepthMode = depthMode => target._methodContainers.viewSelection.setDepthMode(depthMode);
   target.setFocusedFile = filePath => target._methodContainers.viewSelection.setFocusedFile(filePath);
+  target.setDepthRootFiles = filePaths =>
+    target._methodContainers.viewSelection.setDepthRootFiles(filePaths);
   target.setDepthLimit = depthLimit => target._methodContainers.viewSelection.setDepthLimit(depthLimit);
   target.getDepthLimit = () => target._methodContainers.viewSelection.getDepthLimit();
   target.openInEditor = () => target._methodContainers.webview.openInEditor();

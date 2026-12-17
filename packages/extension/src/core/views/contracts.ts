@@ -22,6 +22,7 @@ export interface IView {
 
 export interface IViewContext {
   focusedFile?: string;
+  depthRootFiles?: readonly string[];
   activePlugins: Set<string>;
   workspaceRoot?: string;
   depthLimit?: number;

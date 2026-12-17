@@ -65,7 +65,7 @@
         "particleSpeed": 0.005,
         "particleSize": 4,
         "depthMode": true,
-        "depthLimit": 10,
+        "depthLimit": 3,
         "nodeSizeMode": "connections",
         "physics": {
           "repelForce": 10,
