@@ -8,7 +8,12 @@
       "args": [
         "--extensionDevelopmentPath=${workspaceFolder}"
       ],
-      "outFiles": ["${workspaceFolder}/dist/**/*.js"],
+      "outFiles": [
+        "${workspaceFolder}/dist/**/*.js",
+        "${workspaceFolder}/packages/*/dist/**/*.js",
+        "${workspaceFolder}/packages/plugin-salesforce/src/**/*.js"
+      ],
+      "sourceMaps": true,
       "preLaunchTask": "npm: build:devhost"
     },
     {
@@ -18,7 +23,36 @@
       "args": [
         "--extensionDevelopmentPath=${workspaceFolder}"
       ],
-      "outFiles": ["${workspaceFolder}/dist/**/*.js"]
+      "outFiles": [
+        "${workspaceFolder}/dist/**/*.js",
+        "${workspaceFolder}/packages/*/dist/**/*.js",
+        "${workspaceFolder}/packages/plugin-salesforce/src/**/*.js"
+      ],
+      "sourceMaps": true
+    },
+    {
+      "name": "Run Extension (Salesforce workspace)",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}",
+        "${input:salesforceWorkspace}"
+      ],
+      "outFiles": [
+        "${workspaceFolder}/dist/**/*.js",
+        "${workspaceFolder}/packages/*/dist/**/*.js",
+        "${workspaceFolder}/packages/plugin-salesforce/src/**/*.js"
+      ],
+      "sourceMaps": true,
+      "preLaunchTask": "npm: build:devhost"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "salesforceWorkspace",
+      "type": "promptString",
+      "description": "Path to the Salesforce workspace to index",
+      "default": "${workspaceFolder}/examples/example-salesforce"
     }
   ]
 }
