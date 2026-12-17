@@ -115,6 +115,52 @@ jobs:
       - name: Publish VSIX target
         run: pnpm run release:publish vsce
 
+      - name: Package VSIX
+        run: pnpm run package:vsix
+
+      - name: Upload VSIX
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsix-${{ matrix.target }}
+          path: artifacts/vsix/*.vsix
+          if-no-files-found: error
+
+  github-release:
+    needs: release-vsix
+    if: ${{ needs.release-vsix.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Download VSIX artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: vsix-*
+          path: vsix
+          merge-multiple: true
+
+      - name: Create or update GitHub release
+        shell: bash
+        run: |
+          version="$(jq -r '.version' packages/extension/package.json)"
+          tag="v${version}"
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" vsix/*.vsix --clobber
+          else
+            gh release create "$tag" vsix/*.vsix \
+              --target "$GITHUB_SHA" \
+              --title "CodeGraphy ${tag}" \
+              --generate-notes
+          fi
+
   announce-discord:
     needs: [release-npm, release-vsix]
     if: ${{ always() && (needs.release-npm.result == 'success' || needs.release-npm.result == 'skipped') && (needs.release-vsix.result == 'success' || needs.release-vsix.result == 'skipped') && (needs.release-npm.outputs.published != '[]' || needs.release-vsix.result == 'success') }}

@@ -141,8 +141,14 @@ function findVsixForTarget({ artifactsDir, version, target }) {
     .at(0);
 }
 
+// Windows runners have no unzip, but ship bsdtar, which reads zip archives.
+const useBsdtar = process.platform === 'win32';
+
 function listVsixPaths(vsixPath) {
-  const result = spawnSync('unzip', ['-Z1', vsixPath], {
+  const [command, args] = useBsdtar
+    ? ['tar', ['-tf', vsixPath]]
+    : ['unzip', ['-Z1', vsixPath]];
+  const result = spawnSync(command, args, {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -153,11 +159,14 @@ function listVsixPaths(vsixPath) {
     throw new Error(`Unable to list ${vsixPath}.\n${errorMessage}${result.stderr}`);
   }
 
-  return result.stdout.split('\n').filter(Boolean);
+  return result.stdout.split(/\r?\n/).filter(Boolean);
 }
 
 function extractNativeBinaryFromVsix(vsixPath, nativeBinaryPath) {
-  const result = spawnSync('unzip', ['-p', vsixPath, nativeBinaryPath], {
+  const [command, args] = useBsdtar
+    ? ['tar', ['-xOf', vsixPath, nativeBinaryPath]]
+    : ['unzip', ['-p', vsixPath, nativeBinaryPath]];
+  const result = spawnSync(command, args, {
     encoding: 'buffer',
     maxBuffer: 64 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'pipe'],
