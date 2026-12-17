@@ -1,278 +1,89 @@
 {
-	"name": "@codegraphy-dev/plugin-salesforce",
-	"displayName": "DependencyGraphForSF",
-	"description": "Creates dependency graphs for LWC, Aura, VisualForce, Apex Classes, Triggers and Flows",
-	"version": "1.1.2",
-	"icon": "images/DependencyGraphForSF.png",
-	"galleryBanner": {
-		"color": "#ECECEC",
-		"theme": "light"
-	},
-	"engines": {
-		"vscode": "^1.64.0"
-	},
-	"categories": [
-		"Other"
-	],
-	"activationEvents": [
-		"onCommand:dependencygraphforsf.graphClasses",
-		"onCommand:dependencygraphforsf.graphTriggers",
-		"onCommand:dependencygraphforsf.graphFlows",
-		"onCommand:dependencygraphforsf.graphLWCs",
-		"onCommand:dependencygraphforsf.graphAuraComponents",
-		"onCommand:dependencygraphforsf.graphVisualforcePages",
-		"onCommand:dependencygraphforsf.graphItem",
-		"onCommand:dependencygraphforsf.exportSqlite",
-		"onCommand:dependencygraphforsf.graphClassInternals",
-		"onCommand:dependencygraphforsf.showApexAst",
-		"onCommand:dependencygraphforsf.graphSObjects",
-		"onCommand:dependencygraphforsf.orphansReport"
-	],
-	"main": "./extension.js",
-	"contributes": {
-		"commands": [
-			{
-				"command": "dependencygraphforsf.graphClasses",
-				"title": "Dependency graph for Apex Classes"
-			},
-			{
-				"command": "dependencygraphforsf.graphTriggers",
-				"title": "Dependency graph for Apex Triggers"
-			},
-			{
-				"command": "dependencygraphforsf.graphFlows",
-				"title": "Dependency graph for Flows"
-			},
-			{
-				"command": "dependencygraphforsf.graphLWCs",
-				"title": "Dependency graph for Lightning Web Components"
-			},
-			{
-				"command": "dependencygraphforsf.graphAuraComponents",
-				"title": "Dependency graph for Aura Components"
-			},
-			{
-				"command": "dependencygraphforsf.graphVisualforcePages",
-				"title": "Dependency graph for Visualforce Pages"
-			},
-			{
-				"command": "dependencygraphforsf.exportSqlite",
-				"title": "Export dependency graph to SQLite only (no diagram)"
-			},
-			{
-				"command": "dependencygraphforsf.graphAll",
-				"title": "Dependency graph for all item types (combined)"
-			},
-			{
-				"command": "dependencygraphforsf.graphItem",
-				"title": "Dependency graph for the selected item(s)"
-			},
-			{
-				"command": "dependencygraphforsf.graphClassInternals",
-				"title": "Internal dependency graph for this class"
-			},
-			{
-				"command": "dependencygraphforsf.showApexAst",
-				"title": "Show the Apex syntax tree (AST) of this file"
-			},
-			{
-				"command": "dependencygraphforsf.graphSObjects",
-				"title": "Dependency graph for sObjects (reads/writes)"
-			},
-			{
-				"command": "dependencygraphforsf.orphansReport",
-				"title": "Orphans report (items nothing references)"
-			}
-		],
-		"configuration": {
-			"title": "DependencyGraphForSF",
-			"properties": {
-				"dependencygraphforsf.dependencyLimit": {
-					"type": "integer",
-					"default": 900,
-					"minimum": 100,
-					"description": "Maximum number of dependency edges to render. Increase for larger orgs (may slow browser rendering)."
-				},
-				"dependencygraphforsf.minConnections": {
-					"type": "integer",
-					"default": 0,
-					"minimum": 0,
-					"description": "Minimum total connections (inbound + outbound) required for an item to appear in the graph. Set to 2 to hide leaf nodes and reduce clutter in large orgs. 0 means show everything."
-				},
-				"dependencygraphforsf.layoutEngine": {
-					"type": "string",
-					"enum": ["dagre", "elk"],
-					"default": "dagre",
-					"enumDescriptions": [
-						"Mermaid's default layout. Fast on small graphs.",
-						"Eclipse Layout Kernel. Much more compact layouts with fewer edge crossings — recommended for graphs with hundreds of edges. Loads an extra module from the CDN."
-					],
-					"description": "Layout engine for the dependency graphs."
-				},
-				"dependencygraphforsf.renderIn": {
-					"type": "string",
-					"enum": ["webview", "browser"],
-					"default": "webview",
-					"enumDescriptions": [
-						"Show the graph in a VS Code editor tab (recommended)",
-						"Write dependencyGraph.html to the project root and open it in the default browser"
-					],
-					"description": "Where to display the generated dependency graph."
-				},
-				"dependencygraphforsf.showMethods": {
-					"type": "boolean",
-					"default": true,
-					"description": "Draw the methods that refer to other items as their own nodes (Class -> method -> referenced item) instead of a single edge from the class. Produces larger graphs."
-				},
-				"dependencygraphforsf.showExternalClasses": {
-					"type": "boolean",
-					"default": true,
-					"description": "Draw classes that are not part of the project (Apex system classes such as HttpRequest, managed package classes...) as grey nodes when they are referenced by an Apex class or trigger."
-				},
-				"dependencygraphforsf.exportSqlite": {
-					"type": "boolean",
-					"default": true,
-					"description": "Also write every generated graph to a SQLite file (File, Node, Symbol and Edge tables) in the project folder."
-				},
-				"dependencygraphforsf.sqliteFile": {
-					"type": "string",
-					"default": "salesforcedependency.sqlite",
-					"description": "Path of the SQLite output file, relative to the project folder (or absolute)."
-				},
-				"dependencygraphforsf.astMaxNodes": {
-					"type": "number",
-					"default": 5000,
-					"minimum": 100,
-					"description": "Maximum number of nodes drawn in the Apex syntax tree (AST) view."
-				},
-				"dependencygraphforsf.selectedItemDepth": {
-					"type": "integer",
-					"default": 0,
-					"minimum": 0,
-					"description": "How many hops away from the selected item to include in its dependency graph. 0 (default) is unlimited: follows dependencies and dependents recursively until the whole connected graph is included. 1 shows only direct dependencies/dependents; 2 includes grandparents and grandchildren."
-				},
-				"dependencygraphforsf.sourceFolders": {
-					"type": "array",
-					"items": { "type": "string" },
-					"default": [],
-					"description": "Override source folder paths to scan (relative to project root, e.g. [\"my-package/main/default\"]). Leave empty to auto-detect from sfdx-project.json, or fall back to force-app/main/default."
-				}
-			}
-		},
-		"menus": {
-			"editor/context": [
-				{
-					"command": "dependencygraphforsf.graphItem",
-					"when": " resourceExtname =~ /.trigger|.cls|.cls-meta.xml|.js|.cmp|.html|.page|.flow-meta.xml/ "
-				},
-				{
-					"command": "dependencygraphforsf.graphClassInternals",
-					"when": " resourceExtname == .cls "
-				},
-				{
-					"command": "dependencygraphforsf.showApexAst",
-					"when": " resourceExtname =~ /.trigger|.cls/ "
-				}
-			],
-			"explorer/context": [
-				{
-					"command": "dependencygraphforsf.graphItem",
-					"when": " resourceExtname =~ /.trigger|.cls|.cls-meta.xml|.js|.cmp|.html|.page|.flow-meta.xml/ "
-				},
-				{
-					"command": "dependencygraphforsf.graphClassInternals",
-					"when": " resourceExtname == .cls "
-				},
-				{
-					"command": "dependencygraphforsf.showApexAst",
-					"when": " resourceExtname =~ /.trigger|.cls/ "
-				},
-				{
-					"command": "dependencygraphforsf.graphTriggers",
-					"when": "resourcePath =~ /[\\\\/]triggers([\\\\/]|$)/"
-				},
-				{
-					"command": "dependencygraphforsf.graphLWCs",
-					"when": "resourcePath =~ /[\\\\/]lwc([\\\\/]|$)/"
-				},
-				{
-					"command": "dependencygraphforsf.graphClasses",
-					"when": "resourcePath =~ /[\\\\/]classes([\\\\/]|$)/"
-				},
-				{
-					"command": "dependencygraphforsf.graphAuraComponents",
-					"when": "resourcePath =~ /[\\\\/]aura([\\\\/]|$)/"
-				},
-				{
-					"command": "dependencygraphforsf.graphFlows",
-					"when": "resourcePath =~ /[\\\\/]flows([\\\\/]|$)/"
-				},
-				{
-					"command": "dependencygraphforsf.graphVisualforcePages",
-					"when": "resourcePath =~ /[\\\\/](pages|components)([\\\\/]|$)/"
-				},
-				{
-					"command": "dependencygraphforsf.graphSObjects",
-					"when": "resourcePath =~ /[\\\\/]objects([\\\\/]|$)/"
-				},
-				{
-					"command": "dependencygraphforsf.graphAll",
-					"when": "explorerResourceIsFolder"
-				},
-				{
-					"command": "dependencygraphforsf.exportSqlite",
-					"when": "explorerResourceIsFolder"
-				},
-				{
-					"command": "dependencygraphforsf.orphansReport",
-					"when": "explorerResourceIsFolder"
-				}
-			]
-		}
-	},
-	"scripts": {
-		"lint": "eslint .",
-		"pretest": "npm run lint",
-		"test": "node ./test/runTest.js"
-	},
-	"devDependencies": {
-		"@types/glob": "^7.2.0",
-		"@types/mocha": "^9.1.0",
-		"@types/node": "14.x",
-		"@types/vscode": "^1.64.0",
-		"@vscode/test-electron": "^2.1.3",
-		"eslint": "^8.11.0",
-		"glob": "^7.2.0",
-		"mocha": "^9.2.2",
-		"typescript": "^4.5.5"
-	},
-	"repository": {
-		"type": "git",
-		"url": "https://github.com/fmendes/dependencygraphforsf"
-	},
-	"homepage": "https://www.linkedin.com/in/fernandofernandez1/",
-	"publisher": "FERNANDOFERNANDEZ",
-	"dependencies": {
-		"apex-parser": "^2.17.0",
-		"sql.js": "^1.17.0"
-	},
-	"codegraphy": {
-		"plugins": [
-			{
-				"id": "codegraphy.salesforce",
-				"name": "Salesforce",
-				"host": "core",
-				"entry": "./src/codegraphyPlugin.js",
-				"apiVersion": "^4.0.0",
-				"data": {
-					"updateImpact": {
-						"toggle": "reanalyze-plugin-files",
-						"defaultSetting": "reanalyze-plugin-files"
-					},
-					"supportedExtensions": [".cls", ".trigger", ".js", ".html", ".cmp", ".page", ".component", ".xml"],
-					"defaultFilters": ["**/.sfdx/**", "**/.sf/**"]
-				}
-			}
-		]
-	}
+  "name": "@codegraphy-dev/plugin-salesforce",
+  "version": "0.4.0",
+  "description": "CodeGraphy Salesforce plugin: Apex, Lightning, Visualforce, Flow and sObject relationships",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/plugin.js",
+  "types": "./dist/plugin.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/plugin.d.ts",
+      "default": "./dist/plugin.js"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joesobo/CodeGraphyV4.git"
+  },
+  "homepage": "https://github.com/joesobo/CodeGraphyV4/tree/main/packages/plugin-salesforce",
+  "bugs": {
+    "url": "https://github.com/joesobo/CodeGraphyV4/issues"
+  },
+  "engines": {
+    "node": "^22.14.0 || >=23.6.0"
+  },
+  "keywords": [
+    "codegraphy",
+    "codegraphy-plugin",
+    "graph",
+    "salesforce",
+    "apex",
+    "lwc"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run tests",
+    "lint": "eslint \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@codegraphy-dev/plugin-api": "workspace:*",
+    "apex-parser": "^2.17.0",
+    "sql.js": "^1.17.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.3.3"
+  },
+  "codegraphy": {
+    "plugins": [
+      {
+        "id": "codegraphy.salesforce",
+        "name": "Salesforce",
+        "host": "core",
+        "entry": "./dist/plugin.js",
+        "apiVersion": "^4.0.0",
+        "data": {
+          "updateImpact": {
+            "toggle": "reanalyze-plugin-files",
+            "defaultSetting": "reanalyze-plugin-files"
+          },
+          "supportedExtensions": [
+            ".cls",
+            ".trigger",
+            ".js",
+            ".html",
+            ".cmp",
+            ".page",
+            ".component",
+            ".xml"
+          ],
+          "defaultFilters": [
+            "**/.sfdx/**",
+            "**/.sf/**"
+          ]
+        }
+      }
+    ]
+  }
 }

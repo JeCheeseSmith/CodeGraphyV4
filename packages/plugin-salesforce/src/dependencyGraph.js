@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright (c) 2022 Fernando Fernandez, All rights reserved.
  Redistribution and use in source and binary forms, with or without
  modification, are permitted provided that the following conditions
@@ -17,9 +17,10 @@
 // INITIALIZATION
 const vscode = require('vscode');
 const fs = require('fs');
-const DisplayGraph = require('./DisplayGraph.js');
+const DisplayGraph = require('./displayGraph.js');
 const { parseApexReferences, CALLS, USES, EXTENDS, IMPLEMENTS, CONTAINS, NESTS } = require('./apexReferences.js');
 const IMPORTS = 'imports';
+const REFERENCE = 'reference';
 
 // how each kind of edge is drawn (calls keeps Mermaid's default arrow)
 const EDGE_KIND_STYLES = new Map( [
@@ -28,7 +29,8 @@ const EDGE_KIND_STYLES = new Map( [
     [ IMPLEMENTS, 'stroke:#d32f2f,stroke-width:2px,stroke-dasharray: 6 4' ],
     [ CONTAINS, 'stroke:#2e7d32,stroke-width:2px' ],
     [ NESTS, 'stroke:#8e24aa,stroke-width:2px,stroke-dasharray: 2 3' ],
-    [ USES, 'stroke:#999999,stroke-width:1px' ]
+    [ USES, 'stroke:#999999,stroke-width:1px' ],
+    [ REFERENCE, 'stroke:#ef6c00,stroke-width:2px' ]
 ] );
 const process = require('process');
 
@@ -58,7 +60,7 @@ var resolveSourceFolder = ( base, packagePath ) => {
 var getSourceCodeFolders = ( projectFolder ) => {
     const path = require( 'path' );
 
-    // fix Windows paths (e.g. ///c%3A → c:)
+    // fix Windows paths (e.g. ///c%3A â†’ c:)
     projectFolder = projectFolder.replace( /\/\/\/(\w)\%3A/g, '$1:' );
     projectFolder = path.resolve( projectFolder );
 
@@ -91,7 +93,7 @@ var getSourceCodeFolders = ( projectFolder ) => {
                 return dirs;
             }
         } catch( e ) {
-            // malformed sfdx-project.json — fall through to default
+            // malformed sfdx-project.json â€” fall through to default
         }
     }
 
@@ -576,7 +578,7 @@ function scanReferences( sourceCodeFolders, graphType, scanAllTypes ) {
                 }
             }
 
-            // identify references between items of the same type (LWC→LWC, flow→flow, ...);
+            // identify references between items of the same type (LWCâ†’LWC, flowâ†’flow, ...);
             // classes are skipped here because the class loop below already covers them
             if( ( scanAllTypes && itemType.type !== CLASSType )
                     || ( itemType.type === graphType
@@ -654,7 +656,7 @@ function createGraph( projectFolder, selectedItem, myArgs, multiSelectedItems = 
     const sqliteOnly = !!myArgs && myArgs.some( param => param.toLowerCase() === '--sqlite-only' );
     const quietSqlite = !!myArgs && myArgs.some( param => param.toLowerCase() === '--quiet-sqlite' );
     const dependencyLimit = sqliteOnly ? Infinity : config.get( 'dependencyLimit', DEPENDENCY_LIMIT );
-    const minConnections = config.get( 'minConnections', 0 );
+    const minConnections = sqliteOnly ? 0 : config.get( 'minConnections', 0 );
     const selectedItemDepth = config.get( 'selectedItemDepth', 0 );
     const showMethods = config.get( 'showMethods', false );
     const showExternalClasses = config.get( 'showExternalClasses', true );
@@ -719,6 +721,7 @@ function createGraph( projectFolder, selectedItem, myArgs, multiSelectedItems = 
     let clickBindings = new Map();
     let sObjectNodes = new Set();
     let methodNodes = new Set();
+    let fileNodes = new Set();
     let classItemsByName = new Map();
     crossReferenceMap.forEach( anItem => {
         if( anItem.itemType.type === CLASSType ) {
@@ -877,7 +880,7 @@ function createGraph( projectFolder, selectedItem, myArgs, multiSelectedItems = 
         // make node clickable:  opens the item's file in VS Code
         clickBindings.set( anItem.uniqueName, anItem.filePath );
 
-        // items with no outgoing references go to the footer list — unless they
+        // items with no outgoing references go to the footer list â€” unless they
         // are referenced from within this graph, which is only known once all
         // edges are drawn, so defer those (triggers with an sObject edge are
         // never independent)
@@ -910,6 +913,39 @@ function createGraph( projectFolder, selectedItem, myArgs, multiSelectedItems = 
             edgeCount++;
             exportEdges.push( { from: { t: 'item', item: anItem }, to: { t: 'sobj', name: sObject }, kind: 'on' } );
             linkedNodes.add( anItem.uniqueName );
+        }
+
+        // every item is contained in its file
+        if( dependencyCount < dependencyLimit ) {
+            const fileNode = `file_${anItem.uniqueName}`.replace( /\W/g, '_' );
+            dependencyCount++;
+            graphDefinition += `${fileNode}["${require( 'path' ).basename( anItem.filePath )}"] -->|${CONTAINS}| `
+                                + `${anItem.uniqueName}(${anItem.displayName})\n`;
+            addEdgeKind( CONTAINS );
+            fileNodes.add( fileNode );
+            linkedNodes.add( anItem.uniqueName );
+        }
+
+        // classes and triggers get an edge for each sObject they read from or write to
+        if( anItem.itemType.type === CLASSType || anItem.itemType.type === TRIGGERType ) {
+            const { findSObjectReads, findSObjectWrites } = require( './singleClassDependencyGraph.js' );
+            const source = anItem.getItemTextFromFile();
+            const drawSObjectEdge = ( sObject, isRead ) => {
+                if( dependencyCount >= dependencyLimit ) {
+                    return;
+                }
+                dependencyCount++;
+                const sObjectText = `sobj_${sObject}[(${sObject})]`;
+                const itemText = `${anItem.uniqueName}(${anItem.displayName})`;
+                graphDefinition += isRead
+                    ? `${sObjectText} -->|${REFERENCE}| ${itemText}\n`
+                    : `${itemText} -->|${REFERENCE}| ${sObjectText}\n`;
+                addEdgeKind( REFERENCE );
+                sObjectNodes.add( sObject );
+                linkedNodes.add( anItem.uniqueName );
+            };
+            findSObjectReads( source ).forEach( sObject => drawSObjectEdge( sObject, true ) );
+            findSObjectWrites( source, source ).forEach( aWrite => drawSObjectEdge( aWrite.sObject, false ) );
         }
 
         // prepare Mermaid output for dependencies
@@ -1050,7 +1086,7 @@ function createGraph( projectFolder, selectedItem, myArgs, multiSelectedItems = 
 
     // items that are referenced only from OUTSIDE this graph (e.g. a class
     // used only by a flow, in a classes graph) would render as floating
-    // edgeless nodes that the layout scatters between connected clusters —
+    // edgeless nodes that the layout scatters between connected clusters â€”
     // list them in their own footer section instead
     independentCandidates.forEach( anItem => {
         if( linkedNodes.has( anItem.uniqueName ) ) {
@@ -1079,6 +1115,12 @@ function createGraph( projectFolder, selectedItem, myArgs, multiSelectedItems = 
     if( sObjectNodes.size > 0 && graphDefinition !== '' ) {
         graphDefinition += `classDef sObjectNode fill:lightgreen,stroke-width:1px;\n`
             + `class ${[...sObjectNodes].map( s => 'sobj_' + s ).join( ',' )} sObjectNode\n`;
+    }
+
+    // style file nodes as white boxes with a dashed border
+    if( fileNodes.size > 0 ) {
+        graphDefinition += `classDef fileNode fill:#ffffff,stroke:#2e7d32,stroke-width:1px,stroke-dasharray: 2 2;\n`
+            + `class ${[...fileNodes].join( ',' )} fileNode\n`;
     }
 
     // style method nodes as small grey capsules
@@ -1121,11 +1163,12 @@ function createGraph( projectFolder, selectedItem, myArgs, multiSelectedItems = 
     let selectedItemDisplayName = ( theSelectedItem? theSelectedItem.displayName : null );
 
     if( exportSqlite && ( ! sqliteOnly || graphDefinition !== '' ) ) {
-        if( ! sqliteOnly && ! allTypes ) {
-            // Keep automatic exports independent of the displayed graph scope.
+        if( ! sqliteOnly ) {
+            // Keep automatic exports independent of the displayed graph scope and
+            // of its edge limit (the combined view is also truncated).
             createGraph( projectFolder, null, [ '--all', '--sqlite-only', '--quiet-sqlite' ] );
         } else {
-            const outputFile = path.resolve( projectFolder, config.get( 'sqliteFile', 'salesforcedependency.sqlite' ) );
+            const outputFile = path.resolve( projectFolder, config.get( 'sqliteFile', 'graph.sqlite' ) );
             const items = [...crossReferenceMap.values()].filter( anItem => ! includedSet || includedSet.has( anItem ) )
                 .concat( includedSet ? [] : crossReferenceMap.emptyItems );
             const written = require( './sqliteExport.js' ).writeSqlite( { items, edges: exportEdges }, projectFolder, outputFile );
@@ -1179,7 +1222,7 @@ function createOrphansReport( projectFolder ) {
     const unreferenced = candidates.filter( anItem => anItem.referencesSet.size > 0 );
 
     if( candidates.length === 0 ) {
-        vscode.window.showInformationMessage( 'Dependency Graph: No orphans found — everything is referenced.' );
+        vscode.window.showInformationMessage( 'Dependency Graph: No orphans found â€” everything is referenced.' );
         return;
     }
 

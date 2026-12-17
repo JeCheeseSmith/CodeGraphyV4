@@ -1,4 +1,12 @@
-# Dependency Graph for Salesforce
+# CodeGraphy Salesforce Plugin
+
+A CodeGraphy Core plugin built on the vendored [Dependency Graph for Salesforce](https://github.com/fmendes/dependencygraphforsf) extension code.
+
+Whenever CodeGraphy initializes, pre-analyzes, or sees changed files in a workspace, the plugin runs the SQLite export described below (written to `.codegraphy/salesforcedependency.sqlite`), reads it back, and reports each file's symbols, file-less nodes (external classes, sObjects), and relationships (`call`, `inherit`, `implements`, `import`, `reference`, `contains`, plus `codegraphy.salesforce:uses` and `codegraphy.salesforce:on`) to Core. Workspaces without a Salesforce project are left untouched.
+
+Plugin options in `.codegraphy/settings.json` use the extension setting names below (for example `sourceFolders`); `showMethods` and `showExternalClasses` default to `true`.
+
+# Dependency Graph for Salesforce (upstream extension notes)
 
 This extension scans Salesforce metadata and code to extract class/method names and find dependencies between them, then opens a dependency graph in an HTML page using Mermaid JS.
 
@@ -10,26 +18,26 @@ This extension will open a dependency graph for the selected type of element: Ap
 
 Activate with Ctrl + Shift + P or right click a folder or file then select one of the "Dependency graph..." options.
 
-- **Graph opens inside VS Code** â€” the graph renders in an editor tab (webview). Set `renderIn` to `browser` for the previous behavior of opening an HTML file in your browser.
-- **Clickable nodes** â€” clicking a node opens the corresponding source file (beside the graph when in the webview).
-- **Search/filter box** â€” type in the toolbar to fade out non-matching nodes.
-- **Day/night mode** â€” toolbar toggle switches to a dark background with light edges and labels; follows your OS preference by default and remembers your choice.
-- **Zoom controls** â€” +, âˆ’ and 100% buttons in the toolbar.
-- **Export SVG/PNG** â€” toolbar buttons save the graph as an image for docs and wikis.
-- **Edge kinds** â€” every edge is labelled: `imports` (LWC `@salesforce/apex` import, Aura `controller`), `calls` (instantiation or static method call, flow actions), `extends` / `implements` (inheritance), `contains` (field/property types, child components), `nests` (`Outer.Inner` usage, subflows) and `uses` (parameter, local, return types and constants). Each kind has its own colour/line style.
-- **External classes** — Apex system classes and other classes not in the project (e.g. `HttpRequest`, `HttpResponse`, `HttpCalloutMock`) are drawn as grey dashed nodes; turn off with `dependencygraphforsf.showExternalClasses`.
-- **Apex syntax tree (AST)** — right-click an `.cls` or `.trigger` file and choose "Show the Apex syntax tree (AST) of this file" to see the complete parse tree built by `apex-parser`: grammar rules in blue, tokens in yellow. Large files are capped at `dependencygraphforsf.astMaxNodes` nodes (default 5000).
-- **Method nodes** â€” with `dependencygraphforsf.showMethods` (default on) each Apex class contains its methods, and a call such as `new B().run()`, `B.run()` or `b.run()` is drawn as method â†’ method (A â†’ A.m() â†’ B.run()). Set it to `false` for direct class edges.
-- **Depth control** â€” the selected-item graph includes items up to `selectedItemDepth` hops away (default 0 = unlimited, fully recursive); set it to 1 for direct dependencies only.
-- **Multi-selection** â€” select several files in the Explorer (Cmd/Ctrl-click), right-click and choose "Dependency graph for the selected item(s)". The graph includes every selected item plus its dependencies and dependents of any type (classes, LWCs, flows...), up to `selectedItemDepth` hops away; all selected items are highlighted in red.
-- **Flows calling Apex** â€” invocable action calls and Apex-defined types in flows are detected and labeled on the edge.
-- **Triggers show their sObject** â€” trigger graphs include an `on` edge to the sObject the trigger fires on (light green cylinder).
-- **sObject usage graph** â€” the "Dependency graph for sObjects" command shows which classes, triggers, flows and workflows touch each sObject. Writers (DML, record updates, field updates) point into the sObject on the left; readers (SOQL, record lookups) and record-triggered flows branch out on the right. Right-click the `objects` folder for all sObjects, or a specific object subfolder (e.g. `objects/Account`) to scope the graph to that sObject; from the command palette you'll be prompted for a name.
-- **Circular dependency highlighting** â€” items that form reference cycles get a red dashed border, and the header reports the count.
-- **Combined graph** â€” right-click a folder in the Explorer and choose "Dependency graph for all item types (combined)" to see classes, triggers, LWCs, Aura components, flows and Visualforce pages in a single graph.
-- **Orphans report** â€” lists disconnected items (no references in or out â€” dead-code candidates) and unreferenced items, with clickable links.
-- **Packaged flows are excluded** â€” flows from managed packages (names with a `namespace__` prefix) are filtered out so they don't clutter the big picture.
-- **Multi-package projects** â€” all `packageDirectories` from `sfdx-project.json` are scanned and merged into a single graph, so cross-package dependencies show up.
+- **Graph opens inside VS Code** — the graph renders in an editor tab (webview). Set `renderIn` to `browser` for the previous behavior of opening an HTML file in your browser.
+- **Clickable nodes** — clicking a node opens the corresponding source file (beside the graph when in the webview).
+- **Search/filter box** — type in the toolbar to fade out non-matching nodes.
+- **Day/night mode** — toolbar toggle switches to a dark background with light edges and labels; follows your OS preference by default and remembers your choice.
+- **Zoom controls** — +, − and 100% buttons in the toolbar.
+- **Export SVG/PNG** — toolbar buttons save the graph as an image for docs and wikis.
+- **Edge kinds** — every edge is labelled: `imports` (LWC `@salesforce/apex` import, Aura `controller`), `calls` (instantiation or static method call, flow actions), `extends` / `implements` (inheritance), `contains` (field/property types, child components), `nests` (`Outer.Inner` usage, subflows) and `uses` (parameter, local, return types and constants). Each kind has its own colour/line style.
+- **External classes** � Apex system classes and other classes not in the project (e.g. `HttpRequest`, `HttpResponse`, `HttpCalloutMock`) are drawn as grey dashed nodes; turn off with `dependencygraphforsf.showExternalClasses`.
+- **Apex syntax tree (AST)** � right-click an `.cls` or `.trigger` file and choose "Show the Apex syntax tree (AST) of this file" to see the complete parse tree built by `apex-parser`: grammar rules in blue, tokens in yellow. Large files are capped at `dependencygraphforsf.astMaxNodes` nodes (default 5000).
+- **Method nodes** — with `dependencygraphforsf.showMethods` (default on) each Apex class contains its methods, and a call such as `new B().run()`, `B.run()` or `b.run()` is drawn as method → method (A → A.m() → B.run()). Set it to `false` for direct class edges.
+- **Depth control** — the selected-item graph includes items up to `selectedItemDepth` hops away (default 0 = unlimited, fully recursive); set it to 1 for direct dependencies only.
+- **Multi-selection** — select several files in the Explorer (Cmd/Ctrl-click), right-click and choose "Dependency graph for the selected item(s)". The graph includes every selected item plus its dependencies and dependents of any type (classes, LWCs, flows...), up to `selectedItemDepth` hops away; all selected items are highlighted in red.
+- **Flows calling Apex** — invocable action calls and Apex-defined types in flows are detected and labeled on the edge.
+- **Triggers show their sObject** — trigger graphs include an `on` edge to the sObject the trigger fires on (light green cylinder).
+- **sObject usage graph** — the "Dependency graph for sObjects" command shows which classes, triggers, flows and workflows touch each sObject. Writers (DML, record updates, field updates) point into the sObject on the left; readers (SOQL, record lookups) and record-triggered flows branch out on the right. Right-click the `objects` folder for all sObjects, or a specific object subfolder (e.g. `objects/Account`) to scope the graph to that sObject; from the command palette you'll be prompted for a name.
+- **Circular dependency highlighting** — items that form reference cycles get a red dashed border, and the header reports the count.
+- **Combined graph** — right-click a folder in the Explorer and choose "Dependency graph for all item types (combined)" to see classes, triggers, LWCs, Aura components, flows and Visualforce pages in a single graph.
+- **Orphans report** — lists disconnected items (no references in or out — dead-code candidates) and unreferenced items, with clickable links.
+- **Packaged flows are excluded** — flows from managed packages (names with a `namespace__` prefix) are filtered out so they don't clutter the big picture.
+- **Multi-package projects** — all `packageDirectories` from `sfdx-project.json` are scanned and merged into a single graph, so cross-package dependencies show up.
 
 Dependency graph for Aura components
 ![Dependency Graph for Aura components](images/AuraDependencyGraph.png)
@@ -47,7 +55,7 @@ Dependency graph from the right click context menu
 
 Right click a `.cls` file and select **"Internal dependency graph for this class"** to see the dependencies *inside* the class:
 
-- Method â†’ method call edges show which methods call which.
+- Method → method call edges show which methods call which.
 - Cylinder nodes represent sObjects: `read` arrows come from SOQL queries, `write: insert/update/delete/upsert` arrows come from DML statements (including `Database.insert()` style calls).
 - Clicking a method node opens the class file at that method's line in VS Code.
 
@@ -55,14 +63,10 @@ Right click a `.cls` file and select **"Internal dependency graph for this class
 
 SQLite export is enabled by default. When a graph is generated, the extension writes
 the combined all-item-types graph data to the file configured by `dependencygraphforsf.sqliteFile`
-(`salesforcedependency.sqlite` by default). The file is replaced on each export. To create the
+(`graph.sqlite` by default). The file is replaced on each export. To create the
 SQLite file without opening a diagram, right-click a source folder and select
 **"Export dependency graph to SQLite only (no diagram)"**. This command exports all
 item types and does not apply `dependencyLimit`.
-
-### CodeGraphy Core plugin
-
-`src/codegraphyPlugin.js` is the `codegraphy.salesforce` Core plugin. When CodeGraphy analyzes a workspace, the plugin runs the combined SQLite export headlessly to `.codegraphy/salesforcedependency.sqlite`, parses it, and `analyzeFile` reports each file's Salesforce symbols and every relation (`call`, `import`, `inherit`, `implements`, `reference`, `contains`) to Core through the plugin API, so the CodeGraphy view updates. External classes and sObjects have no file and are reported as plugin-owned nodes. The `dependencygraphforsf.*` settings can be passed as plugin options (for example `showMethods`).
 
 The database contains these tables:
 
@@ -86,7 +90,8 @@ The graph edge kinds are stored as the following SQLite edge types:
 | `extends` | `inherit` |
 | `implements` | `implements` |
 | `contains`, `nests` | `contains` |
-| `uses`, `on` | `reference` |
+| `uses` | `uses` |
+| `on` | `on` |
 
 Every item has a file node and a symbol node connected by a `contains` edge, including items with no dependencies and empty files.
 Methods are also connected to their owning symbol with `contains`. External
@@ -104,17 +109,17 @@ The metadata must have been downloaded and available locally, e.g. using "SFDX: 
 
 ## Extension Settings
 
-Open Settings â†’ Extensions â†’ DependencyGraphForSF (or search for `dependencygraphforsf` in the settings):
+Open Settings → Extensions → DependencyGraphForSF (or search for `dependencygraphforsf` in the settings):
 
 | Setting | Default | Description |
 |---|---|---|
-| `dependencygraphforsf.layoutEngine` | `dagre` | Layout engine for the graphs. `elk` (Eclipse Layout Kernel) produces more compact layouts with fewer edge crossings â€” recommended for graphs with hundreds of edges; it loads an extra module from the CDN. |
+| `dependencygraphforsf.layoutEngine` | `dagre` | Layout engine for the graphs. `elk` (Eclipse Layout Kernel) produces more compact layouts with fewer edge crossings — recommended for graphs with hundreds of edges; it loads an extra module from the CDN. |
 | `dependencygraphforsf.renderIn` | `webview` | Where to display the graph: `webview` opens an editor tab inside VS Code; `browser` writes `dependencyGraph.html` to the project root and opens the default browser. |
 | `dependencygraphforsf.showExternalClasses` | `true` | Draw classes outside the project (e.g. `HttpRequest`, `HttpResponse`, managed package classes) referenced by Apex as grey dashed nodes. Primitives (`String`, `Integer`, ...) and collections (`List`, `Set`, `Map`) are left out. |
-| `dependencygraphforsf.exportSqlite` | `true` | Also write each generated graph to a SQLite file (tables `File`, `Node`, `Symbol`, `Edge`). Edge types: `call`, `import`, `inherit`, `implements`, `contains`, `reference`. |
-| `dependencygraphforsf.sqliteFile` | `salesforcedependency.sqlite` | Output path of the SQLite file, relative to the project folder. The command "Export dependency graph to SQLite only (no diagram)" (folder context menu) writes it for all item types without rendering the diagram and ignores `dependencyLimit`. |
+| `dependencygraphforsf.exportSqlite` | `true` | Also write each generated graph to a SQLite file (tables `File`, `Node`, `Symbol`, `Edge`). Edge types: `call`, `import`, `inherit`, `implements`, `contains`, `uses`, `on`, `reference`. |
+| `dependencygraphforsf.sqliteFile` | `graph.sqlite` | Output path of the SQLite file, relative to the project folder. The command "Export dependency graph to SQLite only (no diagram)" (folder context menu) writes it for all item types without rendering the diagram and ignores `dependencyLimit`. |
 | `dependencygraphforsf.astMaxNodes` | `5000` | Maximum number of nodes drawn in the Apex syntax tree (AST) view. |
-| `dependencygraphforsf.showMethods` | `true` | Draw methods as nodes (Class â†’ method â†’ method/Class); `false` gives plain class-to-class edges. |
+| `dependencygraphforsf.showMethods` | `true` | Draw methods as nodes (Class → method → method/Class); `false` gives plain class-to-class edges. |
 | `dependencygraphforsf.selectedItemDepth` | `0` | How many hops away from the selected item to include. `0` is unlimited (recursive); `1` shows only direct dependencies/dependents. |
 | `dependencygraphforsf.dependencyLimit` | `900` | Maximum number of dependency edges to render. Increase for larger orgs (may slow browser rendering). |
 | `dependencygraphforsf.minConnections` | `0` | Minimum total connections (inbound + outbound) required for an item to appear in the graph. Set to `2` to hide leaf nodes and reduce clutter in large orgs. `0` shows everything. |
@@ -145,7 +150,7 @@ None currently. (The earlier issue where the same graph rendered differently on 
 
 ### 1.1.0
 
-- New: internal dependency graph for a single Apex class (method â†’ method calls, sObject reads via SOQL, writes via DML)
+- New: internal dependency graph for a single Apex class (method → method calls, sObject reads via SOQL, writes via DML)
 - New: clickable nodes open the source file in VS Code
 - New: multi-package folder discovery via sfdx-project.json, with `sourceFolders` setting override
 - New: `dependencyLimit` and `minConnections` settings to manage large graphs

@@ -177,7 +177,11 @@ function writeWorkspaceAnalysisDatabasePatch(
   const deleteNodeIds = [...new Set(patch.deleteNodeIds ?? [])].sort();
   const upsertNodeIds = new Set(patch.upsertNodeIds ?? []);
   const affectedFilePaths = new Set([...deleteFilePaths, ...upsertFilePaths]);
-  const graph = selectGraphPatch(patch.graph, affectedFilePaths, upsertNodeIds);
+  const graph = selectGraphPatch(
+    patch.graph,
+    new Set([...affectedFilePaths].map(normalizedPath)),
+    upsertNodeIds,
+  );
 
   runTransactionSync(connection, () => {
     const writer = createWorkspaceAnalysisCachePatchWriter(connection);

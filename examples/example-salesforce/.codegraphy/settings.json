@@ -64,8 +64,8 @@
         "directionColor": "#475569",
         "particleSpeed": 0.005,
         "particleSize": 4,
-        "depthMode": false,
-        "depthLimit": 1,
+        "depthMode": true,
+        "depthLimit": 10,
         "nodeSizeMode": "connections",
         "physics": {
           "repelForce": 10,
@@ -111,7 +111,12 @@
     "symbol:field": false,
     "symbol:parameter": false,
     "symbol:local": false,
-    "plugin:codegraphy.salesforce:symbol:apex-trigger": true
+    "plugin:codegraphy.salesforce:symbol:trigger": true,
+    "plugin:codegraphy.salesforce:symbol:component": true,
+    "plugin:codegraphy.salesforce:symbol:flow": true,
+    "plugin:codegraphy.salesforce:symbol:page": true,
+    "plugin:codegraphy.salesforce:external-class": true,
+    "plugin:codegraphy.salesforce:sobject": true
   },
   "edgeVisibility": {
     "include": true,
@@ -128,7 +133,9 @@
     "reexport": false,
     "reference": true,
     "type": false,
-    "type-import": false
+    "type-import": false,
+    "codegraphy.salesforce:uses": true,
+    "codegraphy.salesforce:on": true
   },
   "filterPatterns": [],
   "disabledCustomFilterPatterns": [],

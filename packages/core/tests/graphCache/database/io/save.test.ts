@@ -186,6 +186,30 @@ describe('graphCache/database/io/save', () => {
     expect(connectionModule.runStatementSync).not.toHaveBeenCalledWith('connection', 'DELETE FROM File');
   });
 
+  it('keeps graph edges for changed files whose paths use backslashes', () => {
+    const graph = {
+      nodes: [
+        { id: 'src/changed.ts', label: 'changed.ts', color: '#fff' },
+        { id: 'external:Account', label: 'Account', color: '#fff' },
+        { id: 'src/other.ts', label: 'other.ts', color: '#fff' },
+      ],
+      edges: [
+        { id: 'a', from: 'src/changed.ts', to: 'external:Account', kind: 'uses', sources: [] },
+        { id: 'b', from: 'src/other.ts', to: 'src/other.ts', kind: 'import', sources: [] },
+      ],
+    };
+
+    patchWorkspaceAnalysisDatabaseCache('/workspace', {
+      upsertFiles: {
+        'src\\changed.ts': { mtime: 4, size: 40, analysis: { filePath: '/workspace/src/changed.ts' } },
+      },
+      graph: graph as never,
+    });
+
+    const patchedGraph = vi.mocked(writeModule.persistWorkspaceCachePatch).mock.calls[0][2];
+    expect(patchedGraph?.edges.map(edge => edge.id)).toEqual(['a']);
+  });
+
   it('rolls back when normalized persistence fails', () => {
     vi.mocked(writeModule.persistWorkspaceCache).mockImplementationOnce(() => {
       throw new Error('write failed');

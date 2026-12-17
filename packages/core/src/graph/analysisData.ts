@@ -1,6 +1,7 @@
 import type { IFileAnalysisResult } from '@codegraphy-dev/plugin-api';
 import { enrichWorkspaceFileAnalysis } from '../analysis/fileAnalysis/enrichment';
 import { filterDisabledPluginFileAnalysis } from '../plugins/activityState/analysisFacts';
+import { buildAnalysisNodeEdges, buildAnalysisNodes } from './analysisNodes';
 import { collectConnectedAnalysisFileIds, createContainingFileNode } from './containingFiles';
 import type { IGraphData } from './contracts';
 import { buildWorkspaceGraphData, type IWorkspaceGraphDataOptions } from './workspaceData';
@@ -40,8 +41,24 @@ export function buildWorkspaceGraphDataFromAnalysis(
   )).filter(filePath => !existingNodeIds.has(filePath))
     .map(filePath => createContainingFileNode(filePath, options.cacheFiles));
 
+  const knownNodeIds = new Set([
+    ...existingNodeIds,
+    ...containingFileNodes.map(node => node.id),
+    ...symbolGraph.nodes.map(node => node.id),
+  ]);
+  const pluginNodes = [...new Map(
+    buildAnalysisNodes(fileAnalysis, options.workspaceRoot).map(node => [node.id, node]),
+  ).values()].filter(node => (
+    !knownNodeIds.has(node.id) && options.nodeVisibility?.[node.nodeType ?? ''] !== false
+  ));
+  for (const node of pluginNodes) knownNodeIds.add(node.id);
+  const knownEdgeIds = new Set(graphData.edges.map(edge => edge.id));
+  const pluginEdges = buildAnalysisNodeEdges(fileAnalysis, options.workspaceRoot).filter(edge => (
+    !knownEdgeIds.has(edge.id) && knownNodeIds.has(edge.from) && knownNodeIds.has(edge.to)
+  ));
+
   return {
-    nodes: [...graphData.nodes, ...containingFileNodes, ...symbolGraph.nodes],
-    edges: [...graphData.edges, ...symbolGraph.edges],
+    nodes: [...graphData.nodes, ...containingFileNodes, ...symbolGraph.nodes, ...pluginNodes],
+    edges: [...graphData.edges, ...symbolGraph.edges, ...pluginEdges],
   };
 }
