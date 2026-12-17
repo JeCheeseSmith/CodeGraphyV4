@@ -43,6 +43,7 @@ describe('graphView/settings/reader', () => {
       directionColor: DEFAULT_DIRECTION_COLOR,
       showLabels: true,
       showMinimap: true,
+      topologicalLayout: false,
     });
   });
 
@@ -71,6 +72,7 @@ describe('graphView/settings/reader', () => {
       directionColor: '#00FF00',
       showLabels: false,
       showMinimap: true,
+      topologicalLayout: false,
     });
   });
 });

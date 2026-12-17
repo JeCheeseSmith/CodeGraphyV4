@@ -76,6 +76,7 @@ describe('extension/actions/resetSettings', () => {
       ['maxFiles', undefined],
       ['showFps', undefined],
       ['showMinimap', undefined],
+      ['topologicalLayout', undefined],
       ['verboseDiagnostics', undefined],
       ['nodeSizeMode', 'connections'],
     ]);
@@ -111,6 +112,7 @@ describe('extension/actions/resetSettings', () => {
       ['maxFiles', 321],
       ['showFps', true],
       ['showMinimap', false],
+      ['topologicalLayout', undefined],
       ['verboseDiagnostics', true],
       ['nodeSizeMode', 'file-size'],
     ]);

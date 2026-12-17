@@ -18,6 +18,7 @@ describe('extension/repoSettings/defaults', () => {
       showOrphans: true,
       showFps: false,
       showMinimap: true,
+      topologicalLayout: false,
       cssSnippets: {},
       nodeColors: createDefaultNodeColors(),
       favorites: [],

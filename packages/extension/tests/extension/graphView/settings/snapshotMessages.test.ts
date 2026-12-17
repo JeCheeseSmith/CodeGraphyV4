@@ -57,6 +57,7 @@ describe('graphView/settings/snapshotMessages', () => {
       maxFiles: DEFAULT_MAX_FILES,
       showFps: false,
       showMinimap: true,
+      topologicalLayout: false,
       verboseDiagnostics: false,
       nodeSizeMode: 'connections',
     });
@@ -127,6 +128,7 @@ describe('graphView/settings/snapshotMessages', () => {
       maxFiles: 250,
       showFps: true,
       showMinimap: false,
+      topologicalLayout: false,
       verboseDiagnostics: true,
       nodeSizeMode: 'file-size',
     });

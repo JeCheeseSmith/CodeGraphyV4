@@ -36,6 +36,7 @@ describe('graphView/webview/providerMessages/settingsContext/persistence', () =>
       'showFps',
       'showLabels',
       'showMinimap',
+      'topologicalLayout',
     ]);
   });
 
